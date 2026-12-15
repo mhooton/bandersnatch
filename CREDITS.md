@@ -1,6 +1,6 @@
 # Credits
 
-bandersnatch is by Matthew Hooton, under the [BSD 3-clause licence](https://github.com/mhooton/bandersnatch/blob/main/LICENSE). It
+quoits is by Matthew Hooton, under the [BSD 3-clause licence](https://github.com/mhooton/quoits/blob/main/LICENSE). It
 builds on work by others.
 
 ## IDL Astronomy User's Library
@@ -44,5 +44,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 `src/create_lists.py` began as `createlists.py`, written for the
 [NGTS zero-level pipeline](https://github.com/NGTS/zlp-script) by Philipp
 Eigmüller in February 2014, with later changes by Simon Walker. It reached
-bandersnatch by way of the SPECULOOS pipeline and has since been rewritten. Thanks
+quoits by way of the SPECULOOS pipeline and has since been rewritten. Thanks
 to the authors of both.

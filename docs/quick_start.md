@@ -3,16 +3,16 @@
 You need Python 3.11 or later, and conda.
 
 ```bash
-git clone https://github.com/mhooton/bandersnatch
-cd bandersnatch
+git clone https://github.com/mhooton/quoits
+cd quoits
 conda env create -f environment.yml
-conda activate bandersnatch
+conda activate quoits
 ```
 
 ## Make a night to practise on
 
 ```bash
-python examples/make_example_night.py ~/bandersnatch_example
+python examples/make_example_night.py ~/quoits_example
 ```
 
 This makes 158 small synthetic images: bias frames, darks, flats, and three hours
@@ -20,21 +20,21 @@ on a field of four defocused stars. The target has a transit 1.2 per cent deep, 
 the guiding slips by 5 pixels for a few images in the middle of it. Nothing is
 downloaded.
 
-It also writes the three files that tell bandersnatch about the camera, the stars
+It also writes the three files that tell quoits about the camera, the stars
 and the night. They are short and commented, and worth a look:
 
-- [`EXAMPLE.yaml`](https://github.com/mhooton/bandersnatch/blob/main/examples/configs/EXAMPLE.yaml), the camera
-- [`targets.yaml`](https://github.com/mhooton/bandersnatch/blob/main/examples/configs/targets.yaml), the stars
-- [`20240115.yaml`](https://github.com/mhooton/bandersnatch/blob/main/examples/configs/20240115.yaml), the night
+- [`EXAMPLE.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/EXAMPLE.yaml), the camera
+- [`targets.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/targets.yaml), the stars
+- [`20240115.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/20240115.yaml), the night
 
 ## Process it
 
 ```bash
-python src/run.py ~/bandersnatch_example/bandersnatch_runs/configs/20240115.yaml
+python src/run.py ~/quoits_example/quoits_runs/configs/20240115.yaml
 ```
 
 The run takes well under a minute. The results are in
-`~/bandersnatch_example/bandersnatch_runs/EXAMPLE_20240115/ExampleStar/`:
+`~/quoits_example/quoits_runs/EXAMPLE_20240115/ExampleStar/`:
 
 - `photometry/plots/diff_flux_aper11.png` is the light curve measured through an
   aperture 11 pixels in radius. There is one for each radius from 8 to 14.

@@ -2,10 +2,26 @@ import numpy as np
 import os
 import re
 import logging
+from pathlib import Path
+
 from astropy.convolution import interpolate_replace_nans
 
 # Set up logger for this module
 logger = logging.getLogger(__name__)
+
+RUNS = "quoits_runs"
+OLD_RUNS = "bandersnatch_runs"
+
+
+def runs_dir(topdir):
+    """The folder inside ``topdir`` that holds the configs and the results.
+
+    quoits was called bandersnatch until December 2026, and a topdir that has
+    only the old folder goes on using it.
+    """
+    topdir = Path(topdir).expanduser()
+    new, old = topdir / RUNS, topdir / OLD_RUNS
+    return old if old.is_dir() and not new.exists() else new
 
 
 def mad(array, sigma=False, med=None):

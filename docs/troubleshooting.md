@@ -4,7 +4,7 @@ The log is the place to start. It is in `logs/` in the run's folder. `--verbose`
 more detail.
 
 ```bash
-grep -E "ERROR|WARNING" /path/to/topdir/bandersnatch_runs/MYCAMERA_20260314/logs/*.log
+grep -E "ERROR|WARNING" /path/to/topdir/quoits_runs/MYCAMERA_20260314/logs/*.log
 ```
 
 ## "No ra and dec in targets.yaml"
@@ -19,7 +19,7 @@ The same correction needs the observatory. Add `observatory` to the
 
 ## "no time keyword found"
 
-Your camera file doesn't say which header keyword holds the time, so bandersnatch
+Your camera file doesn't say which header keyword holds the time, so quoits
 looked for `BJD-OBS`. Add [a `time` line](cameras.md#time).
 
 ## "Targets specified in star0_positions not found in file system"
@@ -28,7 +28,7 @@ The name in the night's file isn't one the images have. Names come from the `OBJ
 keyword, with spaces replaced by `--`. To see what was found:
 
 ```bash
-ls /path/to/topdir/bandersnatch_runs/MYCAMERA_20260314/calib/*_image_*.list
+ls /path/to/topdir/quoits_runs/MYCAMERA_20260314/calib/*_image_*.list
 ```
 
 A target with fewer than five images is left out.
@@ -65,7 +65,22 @@ See [when it can fail](centroiding.md#when-it-can-fail).
 - Look at each comparison star's own plot, and remove any that vary or are close to
   saturation.
 
+## Coming from bandersnatch
+
+quoits is the same program under a new name.
+
+- **Folders.** A `topdir` with a `bandersnatch_runs` folder goes on using it. New ones
+  get `quoits_runs`. If a `topdir` has both, `quoits_runs` is used, so don't make one
+  beside an old folder unless you mean to start afresh.
+- **The conda environment** is now called `quoits`. An existing one called
+  `bandersnatch` works as it is.
+- **The repository** has moved to `github.com/mhooton/quoits`. Old links and `git pull`
+  follow it there.
+- **Results** from before December 2026 may change slightly if you run them again,
+  because of fixes to how apertures are centred. Cameras whose times aren't already
+  barycentric now need each target's `ra` and `dec`.
+
 ## Still stuck?
 
-[Open an issue](https://github.com/mhooton/bandersnatch/issues) with the command you ran,
+[Open an issue](https://github.com/mhooton/quoits/issues) with the command you ran,
 the end of the log, and your three files.

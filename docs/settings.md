@@ -1,7 +1,7 @@
 # Settings for a night
 
 Besides the [camera file](cameras.md), each run reads the night's own file and
-`targets.yaml`, both in `bandersnatch_runs/configs/`. Two more files are optional.
+`targets.yaml`, both in `quoits_runs/configs/`. Two more files are optional.
 
 ## The night's file
 
@@ -85,21 +85,21 @@ diagnostic plots, is in trimmed coordinates. Processed frames carry `LTV1` and
 `LTV2`, so DS9 reports raw coordinates in its *physical* readout and a raw frame
 and a processed frame can be compared position for position.
 
-Note that bandersnatch positions are numpy 0-based while DS9 displays 1-based
+Note that quoits positions are numpy 0-based while DS9 displays 1-based
 FITS coordinates, so a position read from DS9 needs 1 subtracted from each axis.
 
 ## Borrowing flats from another night
 
-If there are too few flats, bandersnatch looks through the 30 nights before, and then
+If there are too few flats, quoits looks through the 30 nights before, and then
 in `master_flats.yaml`:
 
 ```yaml
 filters:
   r:
     - start_date: "20250101"
-      path: "/path/to/topdir/bandersnatch_runs/MYCAMERA_20250115/calib/1_master_flat_r.fits"
+      path: "/path/to/topdir/quoits_runs/MYCAMERA_20250115/calib/1_master_flat_r.fits"
     - start_date: "20250501"
-      path: "/path/to/topdir/bandersnatch_runs/MYCAMERA_20250515/calib/1_master_flat_r.fits"
+      path: "/path/to/topdir/quoits_runs/MYCAMERA_20250515/calib/1_master_flat_r.fits"
 ```
 
 The dates work as they do in `targets.yaml`. To use these even when the night has its
@@ -128,9 +128,9 @@ maps:
   z:                              # filter
     CCD4:                         # detector; 'default' for single-detector instruments
       - start_date: "20170801"
-        path: "/path/to/topdir/bandersnatch_runs/WFC_20170805/calib/1_fringe_map_z.fits"
+        path: "/path/to/topdir/quoits_runs/WFC_20170805/calib/1_fringe_map_z.fits"
       - start_date: "20200101"
-        path: "/path/to/topdir/bandersnatch_runs/WFC_20200118/calib/1_fringe_map_z.fits"
+        path: "/path/to/topdir/quoits_runs/WFC_20200118/calib/1_fringe_map_z.fits"
 ```
 
 The entry used is the one with the latest `start_date` at or before the

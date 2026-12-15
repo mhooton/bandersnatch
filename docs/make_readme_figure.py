@@ -1,7 +1,7 @@
 """Draw docs/images/example_night.png from a processed example night.
 
     python examples/make_example_night.py <folder>
-    python src/run.py <folder>/bandersnatch_runs/configs/20240115.yaml
+    python src/run.py <folder>/quoits_runs/configs/20240115.yaml
     python docs/make_readme_figure.py <folder>
 """
 import sys
@@ -18,7 +18,7 @@ APERTURE = 11
 INK, MUTED, GRID, BLUE = "#1f1f1e", "#6b6a66", "#e6e5e0", "#2a78d6"
 
 top = Path(sys.argv[1]).expanduser()
-run = top / "bandersnatch_runs" / "EXAMPLE_20240115" / "ExampleStar"
+run = top / "quoits_runs" / "EXAMPLE_20240115" / "ExampleStar"
 image = fits.getdata(top / "Observations/EXAMPLE/images/20240115/science_000.fits")
 centroids = Table.read(run / "centroiding" / "centroids.fits")
 phot = Table.read(run / "photometry" / f"photometry_aper{APERTURE}.fits")

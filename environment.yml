@@ -1,4 +1,4 @@
-name: bandersnatch
+name: quoits
 channels:
   - conda-forge
   - defaults

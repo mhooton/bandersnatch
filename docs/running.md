@@ -3,11 +3,11 @@
 ## One night
 
 ```bash
-python src/run.py /path/to/topdir/bandersnatch_runs/configs/20260314.yaml
+python src/run.py /path/to/topdir/quoits_runs/configs/20260314.yaml
 ```
 
-Results go in `bandersnatch_runs/{INSTRUMENT}_{YYYYMMDD}/`. If the night's file is in
-your home folder's `bandersnatch_runs/configs/`, its name alone is enough.
+Results go in `quoits_runs/{INSTRUMENT}_{YYYYMMDD}/`. If the night's file is in
+your home folder's `quoits_runs/configs/`, its name alone is enough.
 
 A run does each [stage](stages.md) that is switched on under `processing_flags` in the
 night's file.
@@ -72,7 +72,7 @@ Every stage has a pair of options to switch it on or off, such as `--centroid` a
 ## Many nights
 
 `src/batch_run.sh` runs a list of nights one after another and carries on if one
-fails. Put their file names in a text file in `bandersnatch_runs/configs/`, one to a
+fails. Put their file names in a text file in `quoits_runs/configs/`, one to a
 line:
 
 ```text
@@ -98,7 +98,7 @@ In place of `--list march.txt` you can name the nights directly, or use
 | `--timeout 3600` | gives up on a night after this many seconds; the default is two hours |
 | `--skip-existing-bias` and similar, `--boxsize`, `--aper-min`, `--aper-max` | passed on to every night |
 
-Each batch gets a folder in `bandersnatch_runs/batch_runs/` with a summary and a log
+Each batch gets a folder in `quoits_runs/batch_runs/` with a summary and a log
 for each night.
 
 ### When your images are on slow storage

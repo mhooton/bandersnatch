@@ -44,7 +44,7 @@ photometry_settings:
   sky_suppress: false
 
 paths:
-  topdir: "TOPDIR"             # the folder holding Observations/ and bandersnatch_runs/
+  topdir: "TOPDIR"             # the folder holding Observations/ and quoits_runs/
 
 logging:
   level: "INFO"

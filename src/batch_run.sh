@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# Batch runner for bandersnatch pipeline with staged processing
+# Batch runner for quoits pipeline with staged processing
 # Usage: ./batch_run.sh [options] [config_files...]
 #
 # Examples:
 #   ./batch_run.sh config1.yaml config2.yaml config3.yaml
 #   ./batch_run.sh --list configs_list.txt
 #   ./batch_run.sh --auto-discover
-#   ./batch_run.sh --staged --staging-dir /tmp/bandersnatch config*.yaml
+#   ./batch_run.sh --staged --staging-dir /tmp/quoits config*.yaml
 
 set -u  # Exit on undefined variables
 # The bash that comes with macOS (3.2) counts an empty array as undefined, so
@@ -25,15 +25,25 @@ RESUME_MODE=false
 AUTO_DISCOVER=false
 CONFIG_LIST_FILE=""
 TOPDIR="$HOME"  # Default topdir
-CONFIGS_DIR="${TOPDIR}/bandersnatch_runs/configs"
-BATCH_DIR="${TOPDIR}/bandersnatch_runs/batch_runs"
+
+# The folder holding the configs and results, as in runs_dir() in utils.py:
+# a topdir with only the old bandersnatch_runs goes on using it.
+set_run_folders() {
+    local runs="${TOPDIR}/quoits_runs"
+    if [[ -d "${TOPDIR}/bandersnatch_runs" && ! -e "$runs" ]]; then
+        runs="${TOPDIR}/bandersnatch_runs"
+    fi
+    CONFIGS_DIR="${runs}/configs"
+    BATCH_DIR="${runs}/batch_runs"
+}
+set_run_folders
 
 # Pipeline arguments to pass through
 PIPELINE_ARGS=()
 
 # Staging configuration
 USE_STAGED_PIPELINE=false
-LOCAL_STAGING_DIR="/tmp/bandersnatch_staging"
+LOCAL_STAGING_DIR="/tmp/quoits_staging"
 MAX_COPY_RETRIES=10  # 10 minutes of retries
 COPY_RETRY_INTERVAL=60  # 1 minute between retries
 
@@ -64,7 +74,7 @@ log_error() {
 # Function to show usage
 usage() {
     cat << EOF
-Batch runner for bandersnatch pipeline
+Batch runner for quoits pipeline
 
 Usage: $0 [OPTIONS] [CONFIG_FILES...]
 
@@ -144,8 +154,7 @@ parse_args() {
                 ;;
             --topdir)
                 TOPDIR="$2"
-                CONFIGS_DIR="${TOPDIR}/bandersnatch_runs/configs"
-                BATCH_DIR="${TOPDIR}/bandersnatch_runs/batch_runs"
+                set_run_folders
                 shift 2
                 ;;
             --python-script)
@@ -350,7 +359,7 @@ copy_output_data() {
 
     local run_name="${paths[3]}"
     local output_dest_dir="${paths[5]}"
-    local local_output_dir="${LOCAL_STAGING_DIR}/${config_basename}/bandersnatch_runs/${run_name}"
+    local local_output_dir="${LOCAL_STAGING_DIR}/${config_basename}/quoits_runs/${run_name}"
 
     log_info "Starting output data copy for $config"
     log_info "  Source: $local_output_dir"
@@ -705,7 +714,7 @@ setup_batch_run() {
 
     # Write header to summary file
     cat > "$SUMMARY_FILE" << EOF
-Bandersnatch Batch Run Summary
+Quoits Batch Run Summary
 ==============================
 Start Time: $(date)
 Batch Directory: $BATCH_RUN_DIR

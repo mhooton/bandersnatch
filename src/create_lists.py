@@ -2,7 +2,7 @@
 """Sort a night's raw frames into per-type list files.
 
 This module began as ``createlists.py``, written for the NGTS zero-level
-pipeline by Philipp Eigmueller in February 2014, and reached bandersnatch by
+pipeline by Philipp Eigmueller in February 2014, and reached quoits by
 way of the SPECULOOS pipeline. It has since been rewritten around the
 :mod:`instrument` abstraction. See CREDITS.md.
 

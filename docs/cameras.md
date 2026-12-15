@@ -1,11 +1,11 @@
 # Describing a camera
 
-Everything bandersnatch knows about a camera is in one file,
-`bandersnatch_runs/configs/{INSTRUMENT}.yaml`. Adding a camera means writing one of
+Everything quoits knows about a camera is in one file,
+`quoits_runs/configs/{INSTRUMENT}.yaml`. Adding a camera means writing one of
 these and nothing else.
 
 Four are included in
-[`configs/`](https://github.com/mhooton/bandersnatch/tree/main/configs). `WFC.yaml`,
+[`configs/`](https://github.com/mhooton/quoits/tree/main/configs). `WFC.yaml`,
 for the Isaac Newton Telescope, uses almost every feature on this page and is
 commented throughout.
 
@@ -26,7 +26,7 @@ observatory: {lat: 28.76, lon: -17.88, height: 2350}
 time: {keyword: MJD-OBS, format: mjd, scale: utc, reference: start}
 ```
 
-Check the `time` line against your own headers. If you leave it out, bandersnatch
+Check the `time` line against your own headers. If you leave it out, quoits
 expects a `BJD-OBS` keyword that is already barycentric, as SPECULOOS headers have.
 
 ## Noise and bad pixels

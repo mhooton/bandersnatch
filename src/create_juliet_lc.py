@@ -8,6 +8,8 @@ from astropy.io import fits
 import os
 import sys
 
+from utils import runs_dir
+
 
 def normalize_to_range(data, min_val=-1, max_val=1):
     """Normalize data to specified range [min_val, max_val]"""
@@ -81,9 +83,9 @@ def create_juliet_file(top_dir, run_name, target_name, aperture_number, instrume
     """Create juliet-compatible lc.dat file from pipeline outputs"""
 
     # Construct file paths
-    photometry_file = os.path.join(top_dir, "bandersnatch_runs", run_name, target_name,
+    photometry_file = os.path.join(runs_dir(top_dir), run_name, target_name,
                                    "photometry", f"photometry_aper{aperture_number}.fits")
-    centroids_file = os.path.join(top_dir, "bandersnatch_runs", run_name, target_name,
+    centroids_file = os.path.join(runs_dir(top_dir), run_name, target_name,
                                   "centroiding", "centroids.fits")
 
     # Check if files exist

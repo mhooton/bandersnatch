@@ -36,17 +36,17 @@ jobs:
         run: conda env create -f environment.yml
       - name: Make the example night
         run: |
-          conda activate bandersnatch
-          python examples/make_example_night.py ~/bandersnatch_example
+          conda activate quoits
+          python examples/make_example_night.py ~/quoits_example
       - name: Process it
         run: |
-          conda activate bandersnatch
-          python src/run.py ~/bandersnatch_example/bandersnatch_runs/configs/20240115.yaml
+          conda activate quoits
+          python src/run.py ~/quoits_example/quoits_runs/configs/20240115.yaml
       - name: Check that the light curves are there
-        run: ls ~/bandersnatch_example/bandersnatch_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/diff_flux_aper*.png
+        run: ls ~/quoits_example/quoits_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/diff_flux_aper*.png
       - name: Run the tests
         run: |
-          conda activate bandersnatch
+          conda activate quoits
           python -c "import mphot"
           python -m pytest -q
 

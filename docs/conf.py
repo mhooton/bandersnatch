@@ -1,8 +1,8 @@
-"""Sphinx configuration for the bandersnatch documentation."""
+"""Sphinx configuration for the quoits documentation."""
 
 import os
 
-project = "bandersnatch"
+project = "quoits"
 author = "Matthew Hooton"
 copyright = "2026, Matthew Hooton"
 
@@ -13,16 +13,16 @@ myst_heading_anchors = 3            # so pages can link to each other's headings
 exclude_patterns = ["_build", "instrument_abstraction.md"]
 
 html_theme = "pydata_sphinx_theme"
-html_title = "bandersnatch"
+html_title = "quoits"
 html_context = {
     "github_user": "mhooton",
-    "github_repo": "bandersnatch",
+    "github_repo": "quoits",
     "github_version": "main",
     "doc_path": "docs",
     "default_mode": "auto",         # follow the reader's own light or dark setting
 }
 html_theme_options = {
-    "github_url": "https://github.com/mhooton/bandersnatch",
+    "github_url": "https://github.com/mhooton/quoits",
     "use_edit_page_button": True,
     "navbar_center": [],            # the sidebar lists the pages instead
     "show_toc_level": 2,
