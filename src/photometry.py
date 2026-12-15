@@ -115,7 +115,8 @@ def write_photometry_results(photometry_dir, photometry_results, config, target,
     return aperture_tables
 
 def photometry(outdir, run, target, config, aper_min, aper_max, SKYRAD_inner, SKYRAD_outer, sky_suppress,
-               median_filter_window=21, time_bin_size=0.005, bad_pixel_map=None, exact=False):
+               median_filter_window=21, time_bin_size=0.005, bad_pixel_map=None, exact=False,
+               load_image=None):
     """
     Perform aperture photometry on all processed images for a given target.
 
@@ -149,6 +150,9 @@ def photometry(outdir, run, target, config, aper_min, aper_max, SKYRAD_inner, SK
         Weight boundary pixels by their exact geometric overlap with the
         aperture (the IDL APER /EXACT keyword) instead of the default
         approximate pixel-fraction method
+    load_image : callable or None
+        Returns the calibrated image for a path in centroids.fits. Without it
+        every path must already be a calibrated image.
     """
     logger.info("Starting aperture photometry for target %s", target)
 
@@ -220,8 +224,11 @@ def photometry(outdir, run, target, config, aper_min, aper_max, SKYRAD_inner, SK
         logger.debug("Processing image %d/%d: %s", i + 1, n_images, file_paths[i])
 
         try:
-            with fits.open(file_paths[i]) as hdul:
-                image = hdul[0].data.astype(np.float64)
+            if load_image is not None:
+                image = load_image(str(file_paths[i]))
+            else:
+                with fits.open(file_paths[i]) as hdul:
+                    image = hdul[0].data.astype(np.float64)
 
             xc_frame = xc_data[i, :]
             yc_frame = yc_data[i, :]
