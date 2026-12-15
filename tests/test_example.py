@@ -63,11 +63,13 @@ def test_shipped_camera_configs_load(path):
         assert inst.location is not None
 
 
-def test_readme_links_to_files_that_exist():
+def test_readme_links_to_files_and_pages_that_exist():
     readme = (ROOT / "README.md").read_text()
-    links = re.findall(r"\]\((?!https?://|#)([^)#]+)", readme)
-    assert len(links) > 10
-    assert [link for link in links if not (ROOT / link).exists()] == []
+    files = re.findall(r"\]\((?!https?://|#)([^)#]+)", readme)
+    pages = re.findall(r"quoits\.readthedocs\.io/en/latest/(\w+)\.html", readme)
+    assert len(pages) > 10
+    files += [f"docs/{page}.md" for page in pages]
+    assert [name for name in files if not (ROOT / name).exists()] == []
 
 
 def test_documented_command_line_options_exist():

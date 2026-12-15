@@ -1,6 +1,7 @@
 # quoits
 
 [![Tests](https://github.com/mhooton/quoits/actions/workflows/tests.yml/badge.svg)](https://github.com/mhooton/quoits/actions/workflows/tests.yml)
+[![Documentation](https://readthedocs.org/projects/quoits/badge/?version=latest)](https://quoits.readthedocs.io)
 
 Turns a night of telescope images into light curves of a star and its comparison
 stars: calibration, centroiding, aperture photometry and diagnostic plots. It was
@@ -30,7 +31,7 @@ deliberately simple:
 Other methods may well be more precise; this one is meant to be hard to break. It
 can fail if the tracking star is faint, if the field rotates, or if the star
 drifts too far from where it started.
-[How it follows your stars](docs/centroiding.md) has the details.
+[How it follows your stars](https://quoits.readthedocs.io/en/latest/centroiding.html) has the details.
 
 ## Quick start
 
@@ -58,27 +59,29 @@ one for each aperture radius, and show a transit like the one above.
 ## Using your own images
 
 You need three short files: one for the camera, one for the stars and one for the
-night. [Using your own images](docs/your_images.md) goes through them.
+night. [Using your own images](https://quoits.readthedocs.io/en/latest/your_images.html) goes through them.
 
 Camera files are included for the Isaac Newton Telescope's Wide Field Camera, the Las
 Cumbres Observatory 1 m telescopes, and two SPECULOOS cameras. Any other takes
-[one file and no code](docs/cameras.md). Images that your observatory has already
+[one file and no code](https://quoits.readthedocs.io/en/latest/cameras.html). Images that your observatory has already
 calibrated work too.
 
 ## Documentation
 
+The full documentation is at [quoits.readthedocs.io](https://quoits.readthedocs.io).
+
 | Page | What it covers |
 |---|---|
-| [Quick start](docs/quick_start.md) | installing it and trying it on a synthetic night |
-| [Using your own images](docs/your_images.md) | where to put them, and the three files |
-| [How it follows your stars](docs/centroiding.md) | the method, and when it can fail |
-| [Describing a camera](docs/cameras.md) | every camera setting |
-| [Settings for a night](docs/settings.md) | the night's file, star positions, borrowed calibrations |
-| [Running it](docs/running.md) | running it again, command-line options, many nights |
-| [What each stage does](docs/stages.md) | from sorting the images to the noise estimates |
-| [What it writes](docs/outputs.md) | tables, plots and choosing an aperture |
-| [Plotting and exporting](docs/tools.md) | light curve plots and juliet files |
-| [When something goes wrong](docs/troubleshooting.md) | error messages and noisy light curves |
+| [Quick start](https://quoits.readthedocs.io/en/latest/quick_start.html) | installing it and trying it on a synthetic night |
+| [Using your own images](https://quoits.readthedocs.io/en/latest/your_images.html) | where to put them, and the three files |
+| [How it follows your stars](https://quoits.readthedocs.io/en/latest/centroiding.html) | the method, and when it can fail |
+| [Describing a camera](https://quoits.readthedocs.io/en/latest/cameras.html) | every camera setting |
+| [Settings for a night](https://quoits.readthedocs.io/en/latest/settings.html) | the night's file, star positions, borrowed calibrations |
+| [Running it](https://quoits.readthedocs.io/en/latest/running.html) | running it again, command-line options, many nights |
+| [What each stage does](https://quoits.readthedocs.io/en/latest/stages.html) | from sorting the images to the noise estimates |
+| [What it writes](https://quoits.readthedocs.io/en/latest/outputs.html) | tables, plots and choosing an aperture |
+| [Plotting and exporting](https://quoits.readthedocs.io/en/latest/tools.html) | light curve plots and juliet files |
+| [When something goes wrong](https://quoits.readthedocs.io/en/latest/troubleshooting.html) | error messages and noisy light curves |
 
 ## Contributing
 
