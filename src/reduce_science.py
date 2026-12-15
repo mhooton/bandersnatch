@@ -12,7 +12,7 @@ import os
 import numpy as np
 from astropy.io import fits
 
-from create_lists import write_liste
+from create_lists import write_file_list
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ def reduce_science_frames(instrument, reducer, outdir, run, target,
     from streaming_processor import write_frames_table
     write_frames_table(outdir / target, records)
 
-    write_liste(output_filenames, f"{run}_proc_{target}.list", outdir)
+    write_file_list(output_filenames, f"{run}_proc_{target}.list", outdir)
     logger.info("Created processed frame list: %s_proc_%s.list with %d files",
                 run, target, len(output_filenames))
     logger.info("Science frame reduction completed for target %s", target)

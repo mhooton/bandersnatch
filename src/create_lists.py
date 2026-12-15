@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Sort a night's raw frames into per-type list files.
 
-Originally written for the NGTS zero-level pipeline by Philipp Eigmueller,
-February 2014; converted to Python 3 and since rewritten around the
-:mod:`instrument` abstraction.
+This module began as ``createlists.py``, written for the NGTS zero-level
+pipeline by Philipp Eigmueller in February 2014, and reached bandersnatch by
+way of the SPECULOOS pipeline. It has since been rewritten around the
+:mod:`instrument` abstraction. See CREDITS.md.
 
 All knowledge of how to find frames, what type each one is, which filter it
 used and whether a flat was taken at dusk or dawn now lives in the instrument
@@ -182,22 +183,12 @@ def replace_spaces_with_double_hyphens(text):
     return text.replace(' ', '--')
 
 
-def write_liste(liste, filename, outdir):
-    """Write one list file into ``{outdir}/calib``."""
-    logger.debug("Writing list file: %s to %s", filename, outdir)
-    filename = filename.replace(' ', '--')
-    reduction_dir = os.path.join(outdir, "calib")
-    os.makedirs(reduction_dir, exist_ok=True)
-    output = os.path.join(reduction_dir, filename)
-    try:
-        with open(output, 'w') as f:
-            for item in liste:
-                f.write(f"{item}\n")
-        logger.info("Created list file %s with %d items", output, len(liste))
-    except Exception as e:
-        logger.error("Error writing file %s: %s", output, e)
-        raise
-    return 0
+def write_file_list(paths, name, outdir):
+    """Save ``paths`` in ``{outdir}/calib/{name}``, one to a line."""
+    list_file = Path(outdir) / "calib" / replace_spaces_with_double_hyphens(name)
+    list_file.parent.mkdir(parents=True, exist_ok=True)
+    list_file.write_text("".join(f"{path}\n" for path in paths))
+    logger.info("Listed %d files in %s", len(paths), list_file)
 
 
 def _paths(metas):
@@ -298,9 +289,9 @@ def create_lists(instrument, rawdir, outdir, run, topdir=None,
     # -- write ---------------------------------------------------------------
 
     if "bias" in steps or bias:
-        write_liste(_paths(bias), f"{run}_bias.list", outdir)
+        write_file_list(_paths(bias), f"{run}_bias.list", outdir)
     if "dark" in steps or dark:
-        write_liste(_paths(dark), f"{run}_dark.list", outdir)
+        write_file_list(_paths(dark), f"{run}_dark.list", outdir)
 
     logger.info("Final flat frame counts:")
     for filt in sorted(flats):
@@ -313,13 +304,13 @@ def create_lists(instrument, rawdir, outdir, run, topdir=None,
         multi = [s for s, v in usable.items() if len(v) >= 2]
         if len(multi) >= 2:
             for session in multi:
-                write_liste(_paths(usable[session]),
-                            f"{run}_flat_{filt}_{session}.list", outdir)
+                write_file_list(_paths(usable[session]),
+                                f"{run}_flat_{filt}_{session}.list", outdir)
             logger.info("Created per-session flat lists for filter %s: %s",
                         filt, multi)
         elif total > 0:
             combined = [m for s in wanted_sessions for m in usable.get(s, [])]
-            write_liste(_paths(combined), f"{run}_flat_{filt}.list", outdir)
+            write_file_list(_paths(combined), f"{run}_flat_{filt}.list", outdir)
             if total < 4:
                 logger.warning("Very few flat frames for filter %s (%d)", filt, total)
             else:
@@ -331,7 +322,7 @@ def create_lists(instrument, rawdir, outdir, run, topdir=None,
             logger.warning("Reduction recipe includes 'fringe' but no fringe "
                            "frames were classified in %s", rawdir)
         for filt, metas in sorted(fringe.items()):
-            write_liste(_paths(metas), f"{run}_fringe_{filt}.list", outdir)
+            write_file_list(_paths(metas), f"{run}_fringe_{filt}.list", outdir)
             logger.info("Created fringe list for filter %s (%d frames)",
                         filt, len(metas))
     elif fringe:
@@ -347,7 +338,7 @@ def create_lists(instrument, rawdir, outdir, run, topdir=None,
                 logger.info("Discarded first %d science frames for target %s",
                             n, target)
         if len(metas) > 4:
-            write_liste(_paths(metas), f"{run}_image_{target}.list", outdir)
+            write_file_list(_paths(metas), f"{run}_image_{target}.list", outdir)
         else:
             logger.warning("Too few science frames for %s (%d after discarding)",
                            target, len(metas))
