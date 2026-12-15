@@ -18,7 +18,7 @@ import logging
 import numpy as np
 from scipy.ndimage import binary_dilation, gaussian_filter, zoom
 
-from utils import clean_bad_pixels
+from quoits.utils import clean_bad_pixels
 
 logger = logging.getLogger(__name__)
 

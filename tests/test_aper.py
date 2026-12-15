@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from aper import aper, pixwt  # noqa: E402
+from quoits.aper import aper, pixwt  # noqa: E402
 
 
 # --------------------------------------------------------------------- helpers

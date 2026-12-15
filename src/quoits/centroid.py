@@ -3,7 +3,7 @@ import numpy as np
 import logging
 from astropy.io import fits
 from astropy.table import Table
-from utils import medabsdevclip
+from quoits.utils import medabsdevclip
 from scipy import interpolate, ndimage
 
 # Set up logger for this module

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quoits"
+description = "Time-series photometry of defocused stars: from raw telescope images to light curves, for any camera you can describe in a YAML file"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "CREDITS.md"]
+authors = [{name = "Matthew Hooton"}]
+keywords = ["astronomy", "photometry", "exoplanets", "transits", "light curves", "defocused"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
+dynamic = ["version"]
+dependencies = ["numpy", "scipy", "astropy", "matplotlib", "pyyaml"]
+
+[project.optional-dependencies]
+precision = ["mphot", "pandas"]     # for "quoits precision"
+test = ["pytest"]
+
+[project.scripts]
+quoits = "quoits.cli:main"
+
+[project.urls]
+Documentation = "https://quoits.readthedocs.io"
+Repository = "https://github.com/mhooton/quoits"
+Changelog = "https://quoits.readthedocs.io/en/latest/changelog.html"
+Issues = "https://github.com/mhooton/quoits/issues"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["quoits"]               # not the old run.py and friends beside it
+
+[tool.setuptools.package-data]
+quoits = ["batch_run.sh", "cameras/*.yaml", "example_files/*.yaml"]
+
+[tool.setuptools.dynamic]
+version = {attr = "quoits.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

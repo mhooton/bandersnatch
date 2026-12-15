@@ -4,10 +4,10 @@ Everything quoits knows about a camera is in one file,
 `quoits_runs/configs/{INSTRUMENT}.yaml`. Adding a camera means writing one of
 these and nothing else.
 
-Four are included in
-[`configs/`](https://github.com/mhooton/quoits/tree/main/configs). `WFC.yaml`,
-for the Isaac Newton Telescope, uses almost every feature on this page and is
-commented throughout.
+Four are [included](https://github.com/mhooton/quoits/tree/main/src/quoits/cameras) and
+used if you don't have your own file of the same name. `quoits cameras` lists them.
+`WFC.yaml`, for the Isaac Newton Telescope, uses almost every feature on this page and
+is commented throughout: `quoits cameras WFC` prints it.
 
 ## A simple camera
 

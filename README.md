@@ -1,5 +1,6 @@
 # quoits
 
+[![PyPI](https://img.shields.io/pypi/v/quoits)](https://pypi.org/project/quoits/)
 [![Tests](https://github.com/mhooton/quoits/actions/workflows/tests.yml/badge.svg)](https://github.com/mhooton/quoits/actions/workflows/tests.yml)
 [![Documentation](https://readthedocs.org/projects/quoits/badge/?version=latest)](https://quoits.readthedocs.io)
 
@@ -11,7 +12,7 @@ short YAML file.
 The name, said "koits", is the game of throwing rings to land around a peg. Until
 December 2026 it was called bandersnatch.
 
-![Left: a synthetic image of four defocused, ring-shaped stars with their apertures drawn. Right: the resulting light curve, with a transit 1.2 per cent deep.](docs/images/example_night.png)
+![Left: a synthetic image of four defocused, ring-shaped stars with their apertures drawn. Right: the resulting light curve, with a transit 1.2 per cent deep.](https://raw.githubusercontent.com/mhooton/quoits/main/docs/images/example_night.png)
 
 ## Built for defocused stars
 
@@ -35,20 +36,17 @@ drifts too far from where it started.
 
 ## Quick start
 
-You need Python 3.11 or later, and conda.
+You need Python 3.11 or later, on macOS or Linux.
 
 ```bash
-git clone https://github.com/mhooton/quoits
-cd quoits
-conda env create -f environment.yml
-conda activate quoits
+pip install quoits
 ```
 
 Make a small synthetic night, then process it:
 
 ```bash
-python examples/make_example_night.py ~/quoits_example
-python src/run.py ~/quoits_example/quoits_runs/configs/20240115.yaml
+quoits example ~/quoits_example
+quoits run ~/quoits_example/quoits_runs/configs/20240115.yaml
 ```
 
 The run takes well under a minute. The light curves are the `diff_flux_aper*.png`
@@ -85,14 +83,11 @@ The full documentation is at [quoits.readthedocs.io](https://quoits.readthedocs.
 
 ## Contributing
 
-Questions, mistakes and ideas are welcome as
-[issues](https://github.com/mhooton/quoits/issues). If a run went wrong, include
-the command, the end of the log and your three files. The
-[design document](docs/instrument_abstraction.md) explains how cameras are handled in
-the code.
+Questions, mistakes and ideas are welcome as [issues](https://github.com/mhooton/quoits/issues).
+[CONTRIBUTING.md](https://github.com/mhooton/quoits/blob/main/CONTRIBUTING.md) says how to set up a copy to work on.
 
 ## Licence and credits
 
-quoits is free to use and adapt under the [BSD 3-clause licence](LICENSE).
+quoits is free to use and adapt under the [BSD 3-clause licence](https://github.com/mhooton/quoits/blob/main/LICENSE).
 Its photometry follows the IDL Astronomy User's Library, and its file sorting began
-in the NGTS and SPECULOOS pipelines; [CREDITS.md](CREDITS.md) has the details.
+in the NGTS and SPECULOOS pipelines; [CREDITS.md](https://github.com/mhooton/quoits/blob/main/CREDITS.md) has the details.

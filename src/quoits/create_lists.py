@@ -23,7 +23,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from instrument import FrameType
+from quoits.instrument import FrameType
 
 logger = logging.getLogger(__name__)
 
@@ -355,7 +355,7 @@ if __name__ == "__main__":
                      "<raw_directory> <output_directory> <run> "
                      "[discard_n_first_science]")
         sys.exit(1)
-    from instrument import load_instrument
+    from quoits.instrument import load_instrument
     inst = load_instrument(sys.argv[1], sys.argv[2])
     discard = int(sys.argv[6]) if len(sys.argv) > 6 else None
     create_lists(inst, sys.argv[3], Path(sys.argv[4]), sys.argv[5],

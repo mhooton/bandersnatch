@@ -8,7 +8,7 @@ Besides the [camera file](cameras.md), each run reads the night's own file and
 This is the one from the [quick start](quick_start.md). Start from it and change what
 you need:
 
-```{literalinclude} ../examples/configs/20240115.yaml
+```{literalinclude} ../src/quoits/example_files/20240115.yaml
 :language: yaml
 ```
 

@@ -7,7 +7,7 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from create_lists import write_file_list  # noqa: E402
+from quoits.create_lists import write_file_list  # noqa: E402
 
 
 def test_one_path_per_line_in_the_calib_folder(tmp_path):

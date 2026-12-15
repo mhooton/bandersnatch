@@ -18,10 +18,10 @@ import numpy as np
 import yaml
 from astropy.io import fits
 
-from instrument import find_dated_entry
-from reduction import (Reducer, combine_fringe_frames, highpass,
+from quoits.instrument import find_dated_entry
+from quoits.reduction import (Reducer, combine_fringe_frames, highpass,
                        steps_before)
-from utils import medabsdevclip
+from quoits.utils import medabsdevclip
 
 logger = logging.getLogger(__name__)
 

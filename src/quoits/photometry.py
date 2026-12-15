@@ -4,8 +4,8 @@ import logging
 import matplotlib.pyplot as plt
 from astropy.io import fits
 from astropy.table import Table
-from aper import aper
-from photometry_analysis import (run_complete_analysis, process_aperture_photometry)
+from quoits.aper import aper
+from quoits.photometry_analysis import (run_complete_analysis, process_aperture_photometry)
 
 # Set up logger for this module
 logger = logging.getLogger(__name__)

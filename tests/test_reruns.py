@@ -10,10 +10,10 @@ import pytest
 from astropy.table import Table
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT / "examples") not in sys.path:
-    sys.path.insert(0, str(ROOT / "examples"))
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 
-import make_example_night as example  # noqa: E402
+from quoits import example  # noqa: E402
 
 CALIBRATIONS_DONE = ["--no-make-lists", "--no-make-bias", "--no-make-dark",
                      "--no-make-flat"]

@@ -13,11 +13,11 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from instrument import (  # noqa: E402
+from quoits.instrument import (  # noqa: E402
     Instrument, FrameType, parse_fits_section, resolve_keyword,
     find_dated_entry, load_instrument,
 )
-import reduction  # noqa: E402
+from quoits import reduction  # noqa: E402
 
 
 # --------------------------------------------------------------------- fixtures
@@ -318,7 +318,7 @@ def targets_with(**entry):
 
 
 def test_run_is_refused_without_target_coordinates():
-    from run import check_time_inputs
+    from quoits.run import check_time_inputs
     wfc = Instrument(WFC_CFG)
     with pytest.raises(ValueError, match="No ra and dec in targets.yaml for: Targ"):
         check_time_inputs(["Targ"], targets_with(), "20240115", wfc)
@@ -329,7 +329,7 @@ def test_run_is_refused_without_target_coordinates():
 
 
 def test_run_is_refused_without_an_observatory():
-    from run import check_time_inputs
+    from quoits.run import check_time_inputs
     cfg = {k: v for k, v in WFC_CFG.items() if k != "observatory"}
     with pytest.raises(ValueError, match="no observatory position"):
         check_time_inputs(["Targ"], targets_with(ra=314.27, dec=31.66),
@@ -337,7 +337,7 @@ def test_run_is_refused_without_an_observatory():
 
 
 def test_target_coordinates_accepts_text_and_degrees():
-    from run import target_coordinates
+    from quoits.run import target_coordinates
     text = target_coordinates("Targ", {"ra": "20:57:04.4", "dec": "+31:39:40"})
     degrees = target_coordinates("Targ", {"ra": 314.268333, "dec": 31.661111})
     assert text.separation(degrees).arcsec < 0.1
@@ -346,7 +346,7 @@ def test_target_coordinates_accepts_text_and_degrees():
 
 def test_unquoted_sexagesimal_coordinates_are_caught():
     """YAML reads an unquoted 20:57:04 as the number 75424."""
-    from run import target_coordinates
+    from quoits.run import target_coordinates
     entry = yaml.safe_load("{ra: 20:57:04, dec: 31:39:40}")
     assert entry["ra"] == 75424
     with pytest.raises(ValueError, match="in quotes"):
@@ -488,7 +488,7 @@ def test_reducer_applies_steps_in_order():
     cfg = dict(SPEC_CFG)
     cfg["reduction"] = {"steps": ["bias", "dark", "flat"]}
     inst = Instrument(cfg)
-    from instrument import Frame, FrameMeta
+    from quoits.instrument import Frame, FrameMeta
     ny, nx = 8, 8
     bias = np.full((ny, nx), 10.0)
     dark = np.full((ny, nx), 0.5)
@@ -512,7 +512,7 @@ def test_reducer_reports_missing_products():
 
 def test_reducer_trims_and_overscans():
     inst = Instrument(WFC_CFG)
-    from instrument import Frame, FrameMeta
+    from quoits.instrument import Frame, FrameMeta
     ny, nx = 200, 160
     raw = np.full((ny, nx), 1000.0)
     raw[:, 145:160] = 900.0                 # overscan level
@@ -620,7 +620,7 @@ def test_build_fringe_map_rejects_dithered_stars():
 
 def _medabsdevclip_reference(data, clip, nlimit):
     """The per-pixel Python loop that the vectorised version replaced."""
-    from utils import mad
+    from quoits.utils import mad
     nx, ny, nz = data.shape
     out = np.zeros((nx, ny))
     for i in range(nx):
@@ -648,7 +648,7 @@ def _medabsdevclip_reference(data, clip, nlimit):
 ])
 def test_medabsdevclip_matches_the_original_loop(shape, clip, nlimit):
     """Vectorising must not change the numbers, only the speed."""
-    from utils import medabsdevclip
+    from quoits.utils import medabsdevclip
     rng = np.random.default_rng(7)
     cube = rng.normal(100, 5, shape)
     cube[3, 3, :2] += 900          # a couple of outliers to clip
@@ -661,14 +661,14 @@ def test_medabsdevclip_matches_the_original_loop(shape, clip, nlimit):
 
 def test_medabsdevclip_rejects_an_impossible_trim():
     """nlimit >= nz used to yield an all-NaN master frame, silently."""
-    from utils import medabsdevclip
+    from quoits.utils import medabsdevclip
     rng = np.random.default_rng(1)
     with pytest.raises(ValueError, match="leaves no values to combine"):
         medabsdevclip(rng.normal(0, 1, (4, 4, 6)), 5, 5)
 
 
 def test_medabsdevclip_clips_a_planted_outlier():
-    from utils import medabsdevclip
+    from quoits.utils import medabsdevclip
     rng = np.random.default_rng(2)
     cube = rng.normal(50.0, 0.5, (8, 8, 15))
     cube[4, 4, 7] = 5000.0
@@ -677,7 +677,7 @@ def test_medabsdevclip_clips_a_planted_outlier():
 
 
 def test_medabsdevclip_2d_returns_mean_and_std():
-    from utils import medabsdevclip
+    from quoits.utils import medabsdevclip
     rng = np.random.default_rng(3)
     out = medabsdevclip(rng.normal(10.0, 2.0, (60, 60)), 5, 0)
     assert out.shape == (2,)
@@ -729,7 +729,7 @@ def test_steps_before():
 
 def test_fringe_map_provenance_is_checked(tmp_path):
     """A map from the wrong chip must be refused, not applied."""
-    from master_calibrations import write_fringe_map, load_fringe_map
+    from quoits.master_calibrations import write_fringe_map, load_fringe_map
     inst = Instrument(WFC_CFG)                       # CCD4
     template = _fringe(40, 30)
     path = tmp_path / "map.fits"

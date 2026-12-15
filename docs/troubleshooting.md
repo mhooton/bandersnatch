@@ -72,8 +72,9 @@ quoits is the same program under a new name.
 - **Folders.** A `topdir` with a `bandersnatch_runs` folder goes on using it. New ones
   get `quoits_runs`. If a `topdir` has both, `quoits_runs` is used, so don't make one
   beside an old folder unless you mean to start afresh.
-- **The conda environment** is now called `quoits`. An existing one called
-  `bandersnatch` works as it is.
+- **Installing.** `pip install quoits` gives you one command, `quoits`, that runs
+  everything from any folder. In a copy of the repository, `python src/run.py` and
+  `src/batch_run.sh` still work, in the environment you already have.
 - **The repository** has moved to `github.com/mhooton/quoits`. Old links and `git pull`
   follow it there.
 - **Results** from before December 2026 may change slightly if you run them again,

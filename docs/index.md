@@ -83,5 +83,6 @@ tools
 :caption: Help
 
 troubleshooting
+changelog
 credits
 ```
