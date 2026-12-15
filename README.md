@@ -1,12 +1,92 @@
-# Bandersnatch Pipeline
+# bandersnatch
 
-A Python-based astronomical data reduction pipeline for time-series photometry of exoplanet targets. Performs automated calibration, centroiding, and aperture photometry on telescope imaging data.
+Turns a night of telescope images into light curves of a star and its comparison
+stars: calibration, centroiding, aperture photometry and diagnostic plots. It was
+written for exoplanet transits and works with any camera you can describe in a
+short YAML file.
+
+![Left: a synthetic image of four defocused, ring-shaped stars with their apertures drawn. Right: the resulting light curve, with a transit 1.2 per cent deep.](docs/images/example_night.png)
+
+## Built for defocused stars
+
+bandersnatch was written for time-series photometry of defocused stars, whose
+images can be wide, uneven rings that are awkward to fit. Its centroiding is
+deliberately simple:
+
+- You give the x, y positions of the target and comparison stars in the first
+  image. It needs no star catalogue, plate solution or star detection.
+- In each image it looks in a box around one bright tracking star, finds the
+  largest connected group of pixels well above the sky, and takes the middle of
+  that group.
+- It moves every aperture by the same amount.
+- It always measures from the starting positions, so one bad image can't throw
+  off the next.
+
+Other methods may well be more precise; this one is meant to be hard to break. It
+can fail if the tracking star is faint, if the field rotates, or if the star
+drifts too far from where it started. Set `boxsize` larger than the star's radius
+plus the biggest drift you expect.
+
+## Quick start
+
+You need Python 3.11 or later, and conda.
+
+```bash
+git clone https://github.com/mhooton/bandersnatch
+cd bandersnatch
+conda env create -f environment.yml
+conda activate bandersnatch
+```
+
+Make a small synthetic night, then process it:
+
+```bash
+python examples/make_example_night.py ~/bandersnatch_example
+python src/run.py ~/bandersnatch_example/bandersnatch_runs/configs/20240115.yaml
+```
+
+The run takes well under a minute. The light curves are the `diff_flux_aper*.png`
+files in
+`~/bandersnatch_example/bandersnatch_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/`,
+one for each aperture radius, and show a transit like the one above.
+
+## Using your own images
+
+Choose a folder to work in (the `topdir`). Put the night's images in
+`Observations/{INSTRUMENT}/images/{YYYYMMDD}/` inside it, and three files in
+`bandersnatch_runs/configs/`:
+
+| File | Describes | Start from |
+|---|---|---|
+| `{INSTRUMENT}.yaml` | the camera | one of those in [`configs/`](configs), or [the schema](#instrument-configuration) |
+| `targets.yaml` | star positions and the target's coordinates | [`examples/configs/targets.yaml`](examples/configs/targets.yaml) |
+| `{YYYYMMDD}.yaml` | the night, and what to run | [`examples/configs/20240115.yaml`](examples/configs/20240115.yaml) |
+
+Camera files included:
+
+| File | Camera | Tried on |
+|---|---|---|
+| [`WFC.yaml`](configs/WFC.yaml) | Isaac Newton Telescope, Wide Field Camera | a full night of raw images |
+| [`SINISTRO.yaml`](configs/SINISTRO.yaml) | Las Cumbres Observatory 1 m telescopes | 15 images already calibrated by LCO |
+| [`SPIRIT.yaml`](configs/SPIRIT.yaml) | SPECULOOS infrared camera | SPECULOOS observations |
+| [`Io_ANDOR.yaml`](configs/Io_ANDOR.yaml) | SPECULOOS Andor CCD camera | SPECULOOS observations |
+
+**Already-calibrated images.** If your observatory has done the bias, dark and
+flat corrections, set `reduction: {steps: []}` in the camera file, and
+`to_make_master_bias`, `to_make_master_dark` and `to_make_master_flat` to `false`
+in the night's file. `SINISTRO.yaml` is an example.
+
+**Times.** Light curves are in BJD (TDB) at mid-exposure. Unless your headers
+already give that, bandersnatch works it out from the target's `ra` and `dec` and
+the observatory's position, and stops if either is missing.
+
+The rest of this page is the full reference.
 
 ## Features
 
 - **Automated calibration**: Master bias, dark, and flat field creation with sigma-clipping
 - **Intelligent flat field handling**: Separate dawn/dusk processing for improved star rejection
-- **Precision centroiding**: Connected-component analysis with tracking star reference
+- **Simple, robust centroiding**: One tracking star, located by its connected bright pixels
 - **Multi-aperture photometry**: Automated aperture optimization with differential photometry
 - **Streaming processing**: Memory-efficient single-pass reduction+centroiding+photometry
 - **Batch processing**: Process multiple nights with robust error handling
@@ -14,7 +94,6 @@ A Python-based astronomical data reduction pipeline for time-series photometry o
 
 ## Table of Contents
 
-- [Installation](#installation)
 - [Directory Structure](#directory-structure)
 - [Configuration](#configuration)
   - [Date Configuration Files](#date-configuration-files)
@@ -31,33 +110,6 @@ A Python-based astronomical data reduction pipeline for time-series photometry o
 - [Post-Processing Tools](#post-processing-tools)
 - [Advanced Features](#advanced-features)
 - [Troubleshooting](#troubleshooting)
-
-## Installation
-
-### Prerequisites
-
-- Python 3.11 or higher
-- Conda or Mamba package manager
-- ~50GB free disk space (for typical night's processing)
-
-### Setup
-
-1. **Clone the repository**:
-```bash
-git clone https://github.com/mhooton/bandersnatch
-cd bandersnatch
-```
-
-2. **Create conda environment**:
-```bash
-conda env create -f environment.yml
-conda activate bandersnatch
-```
-
-3. **Verify installation**:
-```bash
-python src/run.py --help
-```
 
 ## Directory Structure
 
@@ -165,10 +217,10 @@ calibration_params:
   force_backup_flats: false   # true = always use backup flats
   
   # Backup calibration frames (optional - for nights with insufficient calibrations)
-  backup_master_bias: "/path/to/backup_master_bias.fits"
-  backup_master_dark: "/path/to/backup_master_dark.fits"
-  backup_master_flats:
-    zYJ: "/path/to/backup_master_flat_zYJ.fits"
+  # backup_master_bias: "/path/to/backup_master_bias.fits"
+  # backup_master_dark: "/path/to/backup_master_dark.fits"
+  # backup_master_flats:
+  #   zYJ: "/path/to/backup_master_flat_zYJ.fits"
 
 centroid_settings:
   boxsize: 17                  # Half-width of centroiding box (pixels)
@@ -176,7 +228,7 @@ centroid_settings:
   clip_centroid: 5             # Sigma clipping for sky background
   sky_sigma: 5                 # Threshold for pixel selection (sigma above sky)
   flux_above_value: 500        # Flux threshold for diagnostics (ADU)
-  mask_centroid_pixels: true   # Mask pixels used for centroiding in photometry
+  mask_centroid_pixels: true   # Blank the stars in the saved cutouts
   
   # Star 0 positions for each target (DICTIONARY FORMAT - NOT LIST!)
   # Keys must match target names found in image lists
@@ -188,6 +240,8 @@ photometry_settings:
   PHPADU: 1.0                  # Photons per ADU (usually 1.0 if using gain)
   aper_min: 2                  # Smallest aperture radius (pixels)
   aper_max: 12                 # Largest aperture radius (pixels)
+  median_filter_window: 21     # Frames in the running median used to find outliers
+  time_bin_size: 0.005         # Bin width for the plots (days)
   SKYRAD_inner: 15             # Inner radius of sky annulus (pixels)
   SKYRAD_outer: 25             # Outer radius of sky annulus (pixels)
   sky_suppress: false          # Force sky to near-zero (for testing)
@@ -195,7 +249,7 @@ photometry_settings:
                                # false = approximate pixel fractions (default, ~10x faster)
 
 paths:
-  topdir: "/data/SPECULOOSPipeline"  # Server path, or local mirror e.g. "/Volumes/my_drive"
+  topdir: "/path/to/topdir"    # Folder holding Observations/ and bandersnatch_runs/
 
 # Optional: advanced streaming settings
 save_processed_images_streaming: false  # Save intermediate processed images
@@ -267,7 +321,7 @@ already barycentred, a `bias, dark, flat` reduction chain and raw data at
 | `classification` | `IMAGETYP` substrings | Ordered frame-typing rules (below). |
 | `dome_flat` | none | A rule matching dome flats, so they form their own session. |
 | `flat_sources` | all | Restrict which flat sessions are combined, e.g. `[sky]` or `[dome]`. |
-| `reduction.steps` | `[bias, dark, flat]` | The ordered reduction recipe. |
+| `reduction.steps` | `[bias, dark, flat]` | The ordered reduction recipe. `[]` for images that are already calibrated. |
 | `reduction.overscan` | `{method: median}` | `median` (a per-frame scalar), `row_median`, or `polynomial` with `order`. |
 | `fringe` | see below | Fringe-map and fringe-fit settings. |
 | `plate_scale` | none | Arcsec per pixel. Required by `precision_plots.py`. |
@@ -414,9 +468,9 @@ targets:
 
 **Target coordinates.** Add `ra` and `dec` to each entry. They are used for the
 barycentric time correction, and are required whenever the instrument's `time`
-block is not already barycentric. Without them the telescope pointing is used
-instead, with a warning; that is accurate to about a millisecond for an on-axis
-target.
+block is not already barycentric. The run stops if they are missing, because the
+times could then be wrong by up to 8.3 minutes. Write them in quotes as hours and
+degrees, or as plain numbers in degrees.
 
 ```yaml
 targets:
@@ -466,14 +520,14 @@ Defines date ranges for backup flat fields (similar to targets.yaml date-based s
 filters:
   zYJ:
     - start_date: "20250101"
-      path: "/Users/matthewhooton/bandersnatch_runs/SPIRIT2_20250115/calib/1_master_flat_zYJ.fits"
+      path: "/path/to/topdir/bandersnatch_runs/SPIRIT2_20250115/calib/1_master_flat_zYJ.fits"
     
     - start_date: "20250501"
-      path: "/Users/matthewhooton/bandersnatch_runs/SPIRIT2_20250515/calib/1_master_flat_zYJ.fits"
+      path: "/path/to/topdir/bandersnatch_runs/SPIRIT2_20250515/calib/1_master_flat_zYJ.fits"
   
   I+z:
     - start_date: "20250101"
-      path: "/Users/matthewhooton/bandersnatch_runs/SPIRIT2_20250120/calib/1_master_flat_I+z.fits"
+      path: "/path/to/topdir/bandersnatch_runs/SPIRIT2_20250120/calib/1_master_flat_I+z.fits"
 ```
 
 The pipeline will:
@@ -496,9 +550,9 @@ maps:
   z:                              # filter
     CCD4:                         # detector; 'default' for single-detector instruments
       - start_date: "20170801"
-        path: "/Users/matthewhooton/bandersnatch_runs/WFC_20170805/calib/1_fringe_map_z.fits"
+        path: "/path/to/topdir/bandersnatch_runs/WFC_20170805/calib/1_fringe_map_z.fits"
       - start_date: "20200101"
-        path: "/Users/matthewhooton/bandersnatch_runs/WFC_20200118/calib/1_fringe_map_z.fits"
+        path: "/path/to/topdir/bandersnatch_runs/WFC_20200118/calib/1_fringe_map_z.fits"
 ```
 
 The entry used is the one with the latest `start_date` at or before the
@@ -952,7 +1006,7 @@ reduced = (raw - bias - dark×exp_time) / flat
 centroid_settings:
   boxsize: 17                   # Postage stamp half-width
   sky_sigma: 5                  # Threshold for pixel selection
-  mask_centroid_pixels: true    # Mask centroiding pixels in photometry
+  mask_centroid_pixels: true    # Blank the stars in the saved cutouts
 ```
 
 **Output table columns**:
@@ -1295,13 +1349,13 @@ This skips flat creation entirely and uses the date-based backup system.
 
 ### Masking Centroid Pixels
 
-To avoid correlation between centroiding and photometry:
 ```yaml
 centroid_settings:
   mask_centroid_pixels: true
 ```
 
-This masks out the pixels used for centroiding before performing photometry. The masked pixels are replaced with median-filtered values.
+This blanks the bright pixels of each star in the saved cutouts
+(`poststamps_{STAR}.fits`). It does not change the photometry.
 
 ## Troubleshooting
 
@@ -1394,7 +1448,6 @@ open ~/bandersnatch_runs/{RUN_NAME}/{TARGET}/photometry/plots/diff_flux_aper*.pn
 2. Increase sky annulus: `SKYRAD_inner: 20, SKYRAD_outer: 30`
 3. Check that comparison stars are similar brightness to target
 4. Verify no clouds/moon/twilight in observations
-5. Consider masking centroid pixels: `mask_centroid_pixels: true`
 
 ### "No images were successfully processed"
 

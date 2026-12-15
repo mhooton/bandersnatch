@@ -1,0 +1,57 @@
+# The night. Copy this file for each night you observe.
+instrument_settings:
+  inst: "EXAMPLE"              # the camera file, EXAMPLE.yaml
+  date: "20240115"
+  run: "1"
+  discard_n_first_science: 0
+
+processing_flags:
+  to_make_lists: true
+  to_make_master_bias: true
+  to_make_master_dark: true
+  to_make_master_flat: true
+  to_make_bad_pixel_map: false
+  to_reduce_science_images: true
+  to_centroid: true
+  to_aperture_photometry: true
+  to_run_analysis: true
+
+calibration_params:
+  bias_MAD_clip: 5
+  bias_MAD_nlimit: 0
+  dark_MAD_clip: 5
+  dark_MAD_nlimit: 5
+  flat_MAD_clip: 3
+  flat_MAD_nlimit: 5
+
+centroid_settings:
+  boxsize: 20                  # box half-width: star radius plus the largest drift
+  nlimit_centroid: 5
+  clip_centroid: 5
+  sky_sigma: 5
+  flux_above_value: 500
+  mask_centroid_pixels: false
+  star0_positions:
+    ExampleStar: [100, 104]    # the target in the first image of this night
+
+photometry_settings:
+  aper_min: 8                  # aperture radii to try, in pixels
+  aper_max: 14
+  SKYRAD_inner: 18             # sky annulus, in pixels
+  SKYRAD_outer: 26
+  median_filter_window: 21     # frames; used to find outliers
+  time_bin_size: 0.005         # days; binned points on the plots
+  sky_suppress: false
+
+paths:
+  topdir: "TOPDIR"             # the folder holding Observations/ and bandersnatch_runs/
+
+logging:
+  level: "INFO"
+  console_output: true
+  file_output: true
+  log_dir: "logs"
+  log_filename: "{inst}_{date}_{run}.log"
+  max_file_size_mb: 50
+  backup_count: 5
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
