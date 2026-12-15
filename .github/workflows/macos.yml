@@ -1,0 +1,21 @@
+# The quick start and the tests on a Mac, once a week. It is kept apart from
+# tests.yml because GitHub is often short of Macs and cancels a job that has
+# waited 15 minutes for one, which made the Tests badge say "failing" when
+# nothing was wrong. To run it at any time, use "Run workflow" on its page under
+# the Actions tab.
+name: macOS
+
+on:
+  schedule:
+    - cron: "23 5 * * 0"      # Sundays, 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quick-start:
+    name: Quick start
+    uses: ./.github/workflows/quick_start.yml
+    with:
+      os: macos-latest
