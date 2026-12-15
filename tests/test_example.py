@@ -1,4 +1,4 @@
-"""The example night, the shipped configs and the README sample must work."""
+"""The example night, the shipped configs and the docs must work."""
 
 import re
 import subprocess
@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import yaml
 from astropy.table import Table
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,12 +63,19 @@ def test_shipped_camera_configs_load(path):
         assert inst.location is not None
 
 
-def test_readme_sample_has_every_setting_the_example_uses():
-    """The sample once lacked median_filter_window, which stopped the run."""
+def test_readme_links_to_files_that_exist():
     readme = (ROOT / "README.md").read_text()
-    sample = yaml.safe_load(
-        re.search(r"```yaml\n(# Date configuration.*?)```", readme, re.S).group(1))
-    night = yaml.safe_load(
-        (ROOT / "examples" / "configs" / "20240115.yaml").read_text())
-    for section, settings in night.items():
-        assert set(settings) <= set(sample[section]), section
+    links = re.findall(r"\]\((?!https?://|#)([^)#]+)", readme)
+    assert len(links) > 10
+    assert [link for link in links if not (ROOT / link).exists()] == []
+
+
+def test_documented_command_line_options_exist():
+    """Every option the docs give for run.py is one it accepts."""
+    text = (ROOT / "docs" / "running.md").read_text()
+    night = text.split("## Many nights")[0]
+    accepted = subprocess.run(
+        [sys.executable, str(ROOT / "src" / "run.py"), "--help"],
+        capture_output=True, text=True).stdout
+    for option in set(re.findall(r"--[a-z][a-z-]+", night)):
+        assert re.search(re.escape(option) + r"\b", accepted), option

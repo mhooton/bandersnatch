@@ -1,6 +1,6 @@
 # Credits
 
-bandersnatch is by Matthew Hooton, under the [BSD 3-clause licence](LICENSE). It
+bandersnatch is by Matthew Hooton, under the [BSD 3-clause licence](https://github.com/mhooton/bandersnatch/blob/main/LICENSE). It
 builds on work by others.
 
 ## IDL Astronomy User's Library

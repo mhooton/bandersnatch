@@ -64,3 +64,19 @@ jobs:
         run: python -m pip install numpy scipy astropy matplotlib pandas pyyaml pytest mphot
       - name: Run the tests
         run: python -m pytest -q
+
+  # As Read the Docs builds the site. Any warning fails it, such as a link to a
+  # page or heading that no longer exists.
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Sphinx
+        run: python -m pip install -r docs/requirements.txt
+      - name: Build the site
+        run: python -m sphinx -W --keep-going -b html docs site
