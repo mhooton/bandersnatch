@@ -1,5 +1,7 @@
 # bandersnatch
 
+[![Tests](https://github.com/mhooton/bandersnatch/actions/workflows/tests.yml/badge.svg)](https://github.com/mhooton/bandersnatch/actions/workflows/tests.yml)
+
 Turns a night of telescope images into light curves of a star and its comparison
 stars: calibration, centroiding, aperture photometry and diagnostic plots. It was
 written for exoplanet transits and works with any camera you can describe in a
