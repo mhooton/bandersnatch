@@ -1,3 +1,11 @@
+"""Aperture photometry and sky estimation.
+
+These routines follow ``aper``, ``mmm``, ``pixwt`` and ``meanclip`` from the IDL
+Astronomy User's Library; ``aper`` and ``mmm`` were adapted there from DAOPHOT.
+The library is copyright (c) 2014 Wayne Landsman and used under the BSD 2-clause
+licence, which is reproduced in CREDITS.md.
+"""
+
 import numpy as np
 import warnings
 from typing import Tuple, Optional, Union

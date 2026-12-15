@@ -110,6 +110,7 @@ The rest of this page is the full reference.
 - [Post-Processing Tools](#post-processing-tools)
 - [Advanced Features](#advanced-features)
 - [Troubleshooting](#troubleshooting)
+- [Licence and credits](#licence-and-credits)
 
 ## Directory Structure
 
@@ -1528,3 +1529,9 @@ When reporting issues, please include:
 - Relevant sections of log file
 - Configuration file (with paths anonymized if needed)
 - Python/package versions: `conda list`
+
+## Licence and credits
+
+bandersnatch is free to use and adapt under the [BSD 3-clause licence](LICENSE).
+Its photometry follows the IDL Astronomy User's Library, and its file sorting began
+in the NGTS and SPECULOOS pipelines; [CREDITS.md](CREDITS.md) has the details.
