@@ -29,6 +29,8 @@ import matplotlib.pyplot as plt
 from astropy.io import fits
 from astropy.table import Table
 
+from utils import runs_dir
+
 
 def load_photometry_data(topdir, run_name, target_name, aperture):
     """
@@ -51,7 +53,7 @@ def load_photometry_data(topdir, run_name, target_name, aperture):
         Photometry table with BJD, diff_flux, diff_flux_err, etc.
     """
     topdir = Path(topdir).expanduser()
-    photometry_file = topdir / "bandersnatch_runs" / run_name / target_name / "photometry" / f"photometry_aper{aperture}.fits"
+    photometry_file = runs_dir(topdir) / run_name / target_name / "photometry" / f"photometry_aper{aperture}.fits"
 
     if not photometry_file.exists():
         raise FileNotFoundError(f"Photometry file not found: {photometry_file}")

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Make a small synthetic night to try bandersnatch on.
+"""Make a small synthetic night to try quoits on.
 
 The night has four defocused stars, imperfect guiding with one sudden jump,
 and a transit of the target. Nothing is downloaded.
 
-    python examples/make_example_night.py ~/bandersnatch_example
+    python examples/make_example_night.py ~/quoits_example
 
 This writes the frames and the three config files a run needs, then prints the
 command that processes them. The stars, the planet and the sky are invented.
@@ -68,7 +68,7 @@ def make_night(topdir):
 
     topdir = Path(topdir).expanduser().resolve()
     raw = topdir / "Observations" / "EXAMPLE" / "images" / DATE
-    configs = topdir / "bandersnatch_runs" / "configs"
+    configs = topdir / "quoits_runs" / "configs"
     raw.mkdir(parents=True, exist_ok=True)
     configs.mkdir(parents=True, exist_ok=True)
 
@@ -120,9 +120,9 @@ def make_night(topdir):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Make a small synthetic night to try bandersnatch on.")
+        description="Make a small synthetic night to try quoits on.")
     parser.add_argument("topdir", help="folder to create it in, "
-                                       "e.g. ~/bandersnatch_example")
+                                       "e.g. ~/quoits_example")
     args = parser.parse_args()
 
     config = make_night(args.topdir)
@@ -132,7 +132,7 @@ def main():
     print("Process it with:\n")
     print(f'  python "{run_py}" "{config}"\n')
     print("The light curves will be in:\n")
-    print(f"  {topdir}/bandersnatch_runs/EXAMPLE_{DATE}/ExampleStar/photometry/plots")
+    print(f"  {topdir}/quoits_runs/EXAMPLE_{DATE}/ExampleStar/photometry/plots")
     return 0
 
 

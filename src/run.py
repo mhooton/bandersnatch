@@ -18,7 +18,7 @@ from astropy.io import fits
 from create_lists import create_lists
 from master_calibrations import make_master_calibration
 from reduce_science import reduce_science_frames
-from utils import find_targets, find_flat_filters
+from utils import OLD_RUNS, RUNS, find_targets, find_flat_filters, runs_dir
 from bad_pixel_map import make_bad_pixel_map
 
 
@@ -466,7 +466,7 @@ def parse_arguments():
     )
 
     parser.add_argument('config',
-                        help='Path to YAML configuration file (searches in topdir/bandersnatch_runs/configs/ if not found locally)')
+                        help='Path to YAML configuration file (searches in topdir/quoits_runs/configs/ if not found locally)')
 
     # Override options
     parser.add_argument('--date', help='Override observation date (YYYYMMDD)')
@@ -474,7 +474,7 @@ def parse_arguments():
     parser.add_argument('--run', help='Override run number')
     parser.add_argument('--topdir',
                         help='Override paths.topdir, the folder holding '
-                             'Observations/ and bandersnatch_runs/')
+                             'Observations/ and quoits_runs/')
     parser.add_argument('--detector',
                         help='Override which detector to process (multi-detector '
                              'instruments only)')
@@ -752,7 +752,7 @@ def setup_paths(config, instrument):
     inst_settings = config['instrument_settings']
     topdir = Path(config['paths']['topdir']).expanduser()
     rawdir = instrument.raw_dir(topdir, inst_settings['date'])
-    outdir = topdir / "bandersnatch_runs" / inst_settings['run_name']
+    outdir = runs_dir(topdir) / inst_settings['run_name']
     return topdir, rawdir, outdir
 
 
@@ -777,7 +777,7 @@ def main():
 
         found_config = False
         for topdir_candidate in potential_topdirs:
-            configs_dir = topdir_candidate / "bandersnatch_runs" / "configs"
+            configs_dir = runs_dir(topdir_candidate) / "configs"
             potential_config_path = configs_dir / config_path.name
 
             if potential_config_path.exists():
@@ -791,7 +791,7 @@ def main():
                 print(f"Error: Config file '{args.config}' not found in:")
                 print(f"  - Current directory")
                 for topdir_candidate in potential_topdirs:
-                    configs_dir = topdir_candidate / "bandersnatch_runs" / "configs"
+                    configs_dir = runs_dir(topdir_candidate) / "configs"
                     print(f"  - {configs_dir}")
                 sys.exit(1)
 
@@ -845,6 +845,10 @@ def main():
     logger.info(f"Raw data directory: {rawdir}")
     logger.info(f"Output directory: {outdir}")
     logger.info("=" * 60)
+
+    if (topdir / OLD_RUNS).is_dir() and (topdir / RUNS).is_dir():
+        logger.warning("%s has both %s and %s; results are going in %s",
+                       topdir, RUNS, OLD_RUNS, RUNS)
 
     # Log processing flags
     enabled_steps = [step for step, enabled in proc_flags.items() if enabled]

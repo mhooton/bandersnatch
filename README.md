@@ -1,17 +1,20 @@
-# bandersnatch
+# quoits
 
-[![Tests](https://github.com/mhooton/bandersnatch/actions/workflows/tests.yml/badge.svg)](https://github.com/mhooton/bandersnatch/actions/workflows/tests.yml)
+[![Tests](https://github.com/mhooton/quoits/actions/workflows/tests.yml/badge.svg)](https://github.com/mhooton/quoits/actions/workflows/tests.yml)
 
 Turns a night of telescope images into light curves of a star and its comparison
 stars: calibration, centroiding, aperture photometry and diagnostic plots. It was
 written for exoplanet transits and works with any camera you can describe in a
 short YAML file.
 
+The name, said "koits", is the game of throwing rings to land around a peg. Until
+December 2026 it was called bandersnatch.
+
 ![Left: a synthetic image of four defocused, ring-shaped stars with their apertures drawn. Right: the resulting light curve, with a transit 1.2 per cent deep.](docs/images/example_night.png)
 
 ## Built for defocused stars
 
-bandersnatch was written for time-series photometry of defocused stars, whose
+quoits was written for time-series photometry of defocused stars, whose
 images can be wide, uneven rings that are awkward to fit. Its centroiding is
 deliberately simple:
 
@@ -34,22 +37,22 @@ drifts too far from where it started.
 You need Python 3.11 or later, and conda.
 
 ```bash
-git clone https://github.com/mhooton/bandersnatch
-cd bandersnatch
+git clone https://github.com/mhooton/quoits
+cd quoits
 conda env create -f environment.yml
-conda activate bandersnatch
+conda activate quoits
 ```
 
 Make a small synthetic night, then process it:
 
 ```bash
-python examples/make_example_night.py ~/bandersnatch_example
-python src/run.py ~/bandersnatch_example/bandersnatch_runs/configs/20240115.yaml
+python examples/make_example_night.py ~/quoits_example
+python src/run.py ~/quoits_example/quoits_runs/configs/20240115.yaml
 ```
 
 The run takes well under a minute. The light curves are the `diff_flux_aper*.png`
 files in
-`~/bandersnatch_example/bandersnatch_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/`,
+`~/quoits_example/quoits_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/`,
 one for each aperture radius, and show a transit like the one above.
 
 ## Using your own images
@@ -80,13 +83,13 @@ calibrated work too.
 ## Contributing
 
 Questions, mistakes and ideas are welcome as
-[issues](https://github.com/mhooton/bandersnatch/issues). If a run went wrong, include
+[issues](https://github.com/mhooton/quoits/issues). If a run went wrong, include
 the command, the end of the log and your three files. The
 [design document](docs/instrument_abstraction.md) explains how cameras are handled in
 the code.
 
 ## Licence and credits
 
-bandersnatch is free to use and adapt under the [BSD 3-clause licence](LICENSE).
+quoits is free to use and adapt under the [BSD 3-clause licence](LICENSE).
 Its photometry follows the IDL Astronomy User's Library, and its file sorting began
 in the NGTS and SPECULOOS pipelines; [CREDITS.md](CREDITS.md) has the details.

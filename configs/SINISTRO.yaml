@@ -1,6 +1,6 @@
 # Las Cumbres Observatory 1 m telescopes, Sinistro cameras.
 # For frames LCO has already calibrated: the archive's "reduced" files, whose
-# names end in -e91.fits.fz. bandersnatch then only does the centroiding and
+# names end in -e91.fits.fz. quoits then only does the centroiding and
 # photometry, so switch the calibration stages off in the night's config:
 #   to_make_master_bias, to_make_master_dark, to_make_master_flat: false
 instrument_name: "SINISTRO"

@@ -28,7 +28,7 @@ def run_pipeline(config, *args):
 
 
 def star_folder(topdir):
-    return topdir / "bandersnatch_runs" / "EXAMPLE_20240115" / "ExampleStar"
+    return topdir / "quoits_runs" / "EXAMPLE_20240115" / "ExampleStar"
 
 
 @pytest.fixture(scope="module")
@@ -46,7 +46,7 @@ def copy_of(finished, tmp_path):
     """The example names its folder by absolute path, so redirect the copy."""
     topdir = tmp_path / "copy"
     shutil.copytree(finished, topdir)
-    config = topdir / "bandersnatch_runs" / "configs" / "20240115.yaml"
+    config = topdir / "quoits_runs" / "configs" / "20240115.yaml"
     config.write_text(config.read_text().replace(str(finished), str(topdir)))
     return topdir, config
 
@@ -103,4 +103,4 @@ def test_topdir_can_be_overridden(finished, tmp_path):
     topdir, config = copy_of(finished, tmp_path)
     elsewhere = tmp_path / "elsewhere"
     done = run_pipeline(config, "--topdir", str(elsewhere), "--print-paths")
-    assert f"OUTDIR={elsewhere}/bandersnatch_runs/EXAMPLE_20240115" in done.stdout
+    assert f"OUTDIR={elsewhere}/quoits_runs/EXAMPLE_20240115" in done.stdout

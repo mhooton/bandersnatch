@@ -4,7 +4,7 @@ Precision vs Brightness Plot Generator
 
 This script automatically discovers all pipeline runs and generates photometric precision
 vs stellar brightness plots for every target on every night. It searches through the
-bandersnatch_runs directory structure and processes all targets with completed photometry.
+quoits_runs directory structure and processes all targets with completed photometry.
 
 Usage:
     python precision_plots.py [--topdir /path/to/topdir] [--config-dir /path/to/configs]
@@ -19,6 +19,8 @@ from pathlib import Path
 from astropy.table import Table
 from astropy.io import fits
 import sys
+
+from utils import runs_dir
 
 # Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -35,9 +37,9 @@ def find_topdir():
     ]
 
     for topdir_candidate in potential_topdirs:
-        bandersnatch_dir = topdir_candidate / "bandersnatch_runs"
-        if bandersnatch_dir.exists():
-            logger.info(f"Found bandersnatch_runs directory: {bandersnatch_dir}")
+        runs = runs_dir(topdir_candidate)
+        if runs.exists():
+            logger.info(f"Found runs directory: {runs}")
             return topdir_candidate
 
     return None
@@ -45,15 +47,15 @@ def find_topdir():
 
 def discover_pipeline_runs(topdir):
     """Discover all pipeline run directories with completed photometry."""
-    bandersnatch_dir = topdir / "bandersnatch_runs"
+    runs = runs_dir(topdir)
 
-    if not bandersnatch_dir.exists():
-        logger.error(f"bandersnatch_runs directory not found in {topdir}")
+    if not runs.exists():
+        logger.error(f"No quoits_runs directory in {topdir}")
         return []
 
     # Find all run directories (format: INST_YYYYMMDD)
     run_dirs = []
-    for item in bandersnatch_dir.iterdir():
+    for item in runs.iterdir():
         if item.is_dir() and not item.name.startswith('.') and item.name != 'configs':
             # Check if this looks like a run directory
             if '_' in item.name and len(item.name.split('_')[-1]) == 8:  # YYYYMMDD format
@@ -602,9 +604,9 @@ def main():
     )
 
     parser.add_argument('--topdir',
-                        help='Path to top directory containing bandersnatch_runs (default: auto-detect)')
+                        help='Path to top directory containing quoits_runs (default: auto-detect)')
     parser.add_argument('--config-dir',
-                        help='Path to configuration directory (default: topdir/bandersnatch_runs/configs)')
+                        help='Path to configuration directory (default: topdir/quoits_runs/configs)')
     parser.add_argument('--filter-name', default='zYJ',
                         help='Filter name for system response')
     parser.add_argument('--instrument-name', required=True,
@@ -638,7 +640,7 @@ def main():
     if args.config_dir:
         config_dir = Path(args.config_dir)
     else:
-        config_dir = topdir / "bandersnatch_runs" / "configs"
+        config_dir = runs_dir(topdir) / "configs"
 
     if not config_dir.exists():
         logger.error(f"Config directory does not exist: {config_dir}")
@@ -651,7 +653,7 @@ def main():
     run_dirs = discover_pipeline_runs(topdir)
 
     if not run_dirs:
-        logger.error(f"No pipeline run directories found in {topdir}/bandersnatch_runs")
+        logger.error(f"No pipeline run directories found in {runs_dir(topdir)}")
         return 1
 
     # Discover all targets across all runs

@@ -1,6 +1,6 @@
 # Instrument abstraction for bandersnatch
 
-Design document, September 2026. Motivated by adding the INT Wide Field Camera (WFC), with the
+Design document, September 2026, written when quoits was called bandersnatch. Motivated by adding the INT Wide Field Camera (WFC), with the
 general aim that a further instrument should need one YAML file and no edits to pipeline modules.
 
 ## 1. Purpose and scope

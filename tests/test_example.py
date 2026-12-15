@@ -29,7 +29,7 @@ def test_quick_start_recovers_the_injected_transit(tmp_path):
     done = run_pipeline(config)
     assert done.returncode == 0, done.stderr[-2000:]
 
-    star = tmp_path / "bandersnatch_runs" / "EXAMPLE_20240115" / "ExampleStar"
+    star = tmp_path / "quoits_runs" / "EXAMPLE_20240115" / "ExampleStar"
     assert (star / "photometry" / "plots" / "diff_flux_aper11.png").exists()
     table = Table.read(star / "photometry" / "photometry_aper11.fits")
     assert len(table) == example.N_FRAMES
@@ -50,7 +50,7 @@ def test_run_without_target_coordinates_stops_before_reading_frames(tmp_path):
     done = run_pipeline(config)
     assert done.returncode != 0
     assert "No ra and dec in targets.yaml for: ExampleStar" in done.stderr
-    assert not (tmp_path / "bandersnatch_runs" / "EXAMPLE_20240115" / "calib").exists()
+    assert not (tmp_path / "quoits_runs" / "EXAMPLE_20240115" / "calib").exists()
 
 
 @pytest.mark.parametrize("path", sorted((ROOT / "configs").glob("*.yaml")),

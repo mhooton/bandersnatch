@@ -1,6 +1,6 @@
 # Using your own images
 
-Choose a folder to work in. bandersnatch calls it the `topdir`. Your images and
+Choose a folder to work in. quoits calls it the `topdir`. Your images and
 three files go inside it:
 
 ```text
@@ -9,7 +9,7 @@ topdir/
 │   └── MYCAMERA/
 │       └── images/
 │           └── 20260314/            the night's images, calibrations included
-└── bandersnatch_runs/
+└── quoits_runs/
     └── configs/
         ├── MYCAMERA.yaml            the camera
         ├── targets.yaml             the stars
@@ -21,7 +21,7 @@ The date is the one you gave the folder, written `YYYYMMDD`.
 ## 1. The camera
 
 If yours is in this list, copy its file from
-[`configs/`](https://github.com/mhooton/bandersnatch/tree/main/configs).
+[`configs/`](https://github.com/mhooton/quoits/tree/main/configs).
 
 | File | Camera | Tried on |
 |---|---|---|
@@ -62,7 +62,7 @@ matters most.
 ## 3. The night
 
 Copy
-[`examples/configs/20240115.yaml`](https://github.com/mhooton/bandersnatch/blob/main/examples/configs/20240115.yaml)
+[`examples/configs/20240115.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/20240115.yaml)
 and change:
 
 - `inst` and `date`, to match your camera file and folder
@@ -79,7 +79,7 @@ else in the file.
 ## 4. Run it
 
 ```bash
-python src/run.py /path/to/topdir/bandersnatch_runs/configs/20260314.yaml
+python src/run.py /path/to/topdir/quoits_runs/configs/20260314.yaml
 ```
 
 Look at the plots in `centroiding/plots/` first. If `xc_star_0.png` and
@@ -110,6 +110,6 @@ processing_flags:
 ## Times
 
 Light curves are in BJD (TDB), at the middle of each exposure. Unless your headers
-already give that, bandersnatch works it out from the target's `ra` and `dec` and the
+already give that, quoits works it out from the target's `ra` and `dec` and the
 observatory's position in the camera file. The run stops if either is missing,
 because the times could otherwise be wrong by up to 8.3 minutes.

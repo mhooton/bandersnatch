@@ -1,6 +1,6 @@
 # What it writes
 
-Everything from a run is in `bandersnatch_runs/{INSTRUMENT}_{YYYYMMDD}/`:
+Everything from a run is in `quoits_runs/{INSTRUMENT}_{YYYYMMDD}/`:
 
 ```text
 MYCAMERA_20260314/

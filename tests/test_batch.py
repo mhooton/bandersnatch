@@ -46,12 +46,12 @@ def batch(tmp_path):
 
 
 def light_curve(topdir):
-    return Table.read(topdir / "bandersnatch_runs" / "EXAMPLE_20240115" /
+    return Table.read(topdir / "quoits_runs" / "EXAMPLE_20240115" /
                       "ExampleStar" / "photometry" / "photometry_aper11.fits")
 
 
 def statuses(topdir):
-    folder = topdir / "bandersnatch_runs" / "batch_runs"
+    folder = topdir / "quoits_runs" / "batch_runs"
     return {p.stem: p.read_text().strip() for p in folder.glob("*/*.status")}
 
 

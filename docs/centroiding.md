@@ -1,6 +1,6 @@
 # How it follows your stars
 
-This is the most unusual part of bandersnatch. It was written for defocused stars,
+This is the most unusual part of quoits. It was written for defocused stars,
 whose images can be wide, uneven rings that are awkward to fit, so the method is
 deliberately simple.
 

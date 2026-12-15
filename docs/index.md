@@ -1,10 +1,10 @@
 ---
 myst:
   html_meta:
-    description: Time-series photometry of defocused stars. bandersnatch turns a night of telescope images into light curves, for any camera you can describe in a YAML file.
+    description: Time-series photometry of defocused stars. quoits turns a night of telescope images into light curves, for any camera you can describe in a YAML file.
 ---
 
-# bandersnatch
+# quoits
 
 **From a night of telescope images to light curves**, for any camera you can
 describe in a short YAML file. Written for exoplanet transits, and built for
@@ -46,12 +46,16 @@ Four cameras are included. A new one needs one file and no code.
 :::
 ::::
 
-bandersnatch calibrates the images, follows the stars, measures them through
+quoits calibrates the images, follows the stars, measures them through
 apertures of several sizes, and divides the target by the best set of comparison
 stars. It is free to use and adapt under the
-[BSD 3-clause licence](https://github.com/mhooton/bandersnatch/blob/main/LICENSE).
-[Tell us](https://github.com/mhooton/bandersnatch/issues) if something is wrong or
+[BSD 3-clause licence](https://github.com/mhooton/quoits/blob/main/LICENSE).
+[Tell us](https://github.com/mhooton/quoits/issues) if something is wrong or
 unclear.
+
+The name, said "koits", is the game of throwing rings to land around a peg. Until
+December 2026 it was called bandersnatch. If you used it then, see
+[what has changed](troubleshooting.md#coming-from-bandersnatch).
 
 ```{toctree}
 :hidden:
