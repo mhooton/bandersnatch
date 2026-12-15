@@ -658,12 +658,24 @@ class Instrument:
 
     # -- time --------------------------------------------------------------
 
+    @property
+    def needs_barycentric_correction(self) -> bool:
+        """True when the header time still has to be moved to the barycentre.
+
+        That takes the target's coordinates and the observatory's position.
+        """
+        return not self.time_cfg.get("barycentric", False)
+
     def compute_bjd(self, meta: FrameMeta, coord=None) -> float:
         """Mid-exposure time as BJD_TDB.
 
         When the configured keyword is already barycentric (``barycentric:
         true``, the default for SPECULOOS' BJD-OBS) the value is returned
         unchanged, so historical output is reproduced bit for bit.
+
+        Otherwise the target's coordinates and the observatory are required.
+        Without them the time could be wrong by up to 8.3 minutes, so this
+        raises rather than return something that is not a BJD.
         """
         from astropy.time import Time
         import astropy.units as u
@@ -692,15 +704,20 @@ class Instrument:
                 value += (meta.exptime / 2.0) / 86400.0
             return value
 
+        if coord is None:
+            raise ValueError(
+                f"{self.name}: the target's ra and dec are needed to convert "
+                f"{spec!r} to BJD. Add them to the target's entry in targets.yaml.")
+        if self.location is None:
+            raise ValueError(
+                f"{self.name}: the observatory's position is needed to convert "
+                f"{spec!r} to BJD. Add 'observatory: {{lat, lon, height}}' to "
+                f"the instrument config.")
+
         t = Time(raw, format=fmt, scale=scale, location=self.location)
         if reference == "start":
             t = t + (meta.exptime / 2.0) * u.s
 
-        if coord is None or self.location is None:
-            if coord is None:
-                logger.debug("No target coordinates for %s; returning JD_TDB "
-                             "without barycentric correction", meta.path.name)
-            return float(t.tdb.jd)
         ltt = t.light_travel_time(coord, kind="barycentric")
         return float((t.tdb + ltt).jd)
 
