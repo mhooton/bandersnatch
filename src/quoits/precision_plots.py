@@ -30,8 +30,6 @@ logger = logging.getLogger(__name__)
 def find_topdir():
     """Find the topdir by searching common locations."""
     potential_topdirs = [
-        Path("/Volumes/ARC_reborn"),
-        Path("/Users/matthewhooton"),
         Path.home(),
         Path.cwd()
     ]
