@@ -1,0 +1,66 @@
+# Runs on every pull request and on every change to main.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  MPLBACKEND: Agg
+
+jobs:
+  # What a newcomer does: install with conda as the README says, then follow
+  # its quick start. The tests run afterwards in the same environment.
+  quick-start:
+    name: Quick start (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniconda-version: latest
+          activate-environment: ""
+      - name: Create the environment
+        run: conda env create -f environment.yml
+      - name: Make the example night
+        run: |
+          conda activate bandersnatch
+          python examples/make_example_night.py ~/bandersnatch_example
+      - name: Process it
+        run: |
+          conda activate bandersnatch
+          python src/run.py ~/bandersnatch_example/bandersnatch_runs/configs/20240115.yaml
+      - name: Check that the light curves are there
+        run: ls ~/bandersnatch_example/bandersnatch_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/diff_flux_aper*.png
+      - name: Run the tests
+        run: |
+          conda activate bandersnatch
+          python -c "import mphot"
+          python -m pytest -q
+
+  # The oldest Python the README promises.
+  oldest-python:
+    name: Tests (Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install what environment.yml lists
+        run: python -m pip install numpy scipy astropy matplotlib pandas pyyaml pytest mphot
+      - name: Run the tests
+        run: python -m pytest -q
