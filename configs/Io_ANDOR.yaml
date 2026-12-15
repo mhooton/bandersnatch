@@ -1,0 +1,10 @@
+# SPECULOOS Andor iKon-L CCD camera, on the 1 m telescope Io at Paranal.
+# The headers carry BJD-OBS, which is already barycentric, so targets need no
+# coordinates and this file needs no time block.
+instrument_name: "Io_ANDOR"
+telescope_diameter: 1.0        # metres
+observatory_altitude: 2440     # metres
+gain: 1.0029                   # electrons per ADU
+phpadu: 0.9                    # photons per ADU
+plate_scale: 0.35              # arcsec/pixel: 13.5 um pixels at 8.0 m
+scintillation: {C_Y: 1.56, H: 8000}
