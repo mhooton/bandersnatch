@@ -14,23 +14,28 @@ night's file.
 
 ## Running it again
 
-To try different apertures, or change the stars or the box size, reuse the
-calibrations from the first run and repeat the rest:
+To try different apertures or sky sizes, repeat only the photometry:
 
 ```bash
 python src/run.py 20260314.yaml \
-  --skip-existing-bias --skip-existing-dark --skip-existing-flat \
+  --no-make-lists --no-make-bias --no-make-dark --no-make-flat \
+  --no-reduce-science --no-centroid \
   --aper-min 5 --aper-max 20
 ```
 
-Light curves from aperture sizes you no longer ask for stay in the folder from the
-earlier run.
+The calibrated images aren't kept after a normal run, so the raw ones are calibrated
+again as they are measured. The results are the same as a full run would give.
 
-:::{warning}
-Don't switch off `to_reduce_science_images` to repeat only the photometry. After a
-normal run the calibrated images aren't kept, so the photometry is measured from the
-raw ones and replaces your good results without an error.
-:::
+If you change the star positions, the tracking star or the box size, the stars have to
+be followed again too. Reuse the master calibrations and repeat the rest:
+
+```bash
+python src/run.py 20260314.yaml \
+  --skip-existing-bias --skip-existing-dark --skip-existing-flat
+```
+
+Either way, light curves from aperture sizes you no longer ask for stay in the folder
+from the earlier run.
 
 To redo only the plots and the noise estimates, leaving the measurements alone:
 
@@ -57,6 +62,7 @@ Options on the command line override the files. The most useful are:
 | `--boxsize 25` | `boxsize` |
 | `--aper-min 3`, `--aper-max 20` | the range of apertures |
 | `--date`, `--inst`, `--run` | the night, camera or run label |
+| `--topdir /another/folder` | `topdir`, where images are read from and results go |
 | `--verbose`, `--quiet` | how much is printed |
 | `--log-file my.log`, `--console-only` | where the log goes |
 
@@ -79,12 +85,11 @@ Then:
 
 ```bash
 cd src
-./batch_run.sh --topdir /path/to/topdir --list march.txt --run-analysis
+./batch_run.sh --topdir /path/to/topdir --list march.txt
 ```
 
-You can also name the nights directly in place of `--list march.txt`. With the bash
-that comes with macOS, the script needs at least one processing option, which is why
-`--run-analysis` is there.
+In place of `--list march.txt` you can name the nights directly, or use
+`--auto-discover` to run every night's file in the folder.
 
 | Option | What it does |
 |---|---|
@@ -95,3 +100,22 @@ that comes with macOS, the script needs at least one processing option, which is
 
 Each batch gets a folder in `bandersnatch_runs/batch_runs/` with a summary and a log
 for each night.
+
+### When your images are on slow storage
+
+If the images are on a network drive, `--staged` copies each night to a faster disk,
+processes it there, and copies the results back. While one night is being processed
+the next is being copied.
+
+```bash
+./batch_run.sh --topdir /path/to/topdir --list march.txt \
+  --staged --staging-dir /fast/disk
+```
+
+- A night whose copy takes longer than ten minutes is skipped. Allow longer with
+  `--max-retries`, which is in minutes unless you change `--retry-interval`.
+- Only that night's images are copied, so calibrations can't be borrowed from the
+  nights before. Use [`master_flats.yaml`](settings.md#borrowing-flats-from-another-night)
+  or name the files in the night's settings.
+- The results record where the images were on the fast disk, so you can't repeat only
+  the photometry afterwards. Run the night again in full.
