@@ -295,6 +295,11 @@ bad_pixel_correction:
   overwrite_existing: false
 ```
 
+`scintillation` is used only for the predicted noise. `C_Y` depends on the site:
+Osborn et al. (2015, MNRAS 452, 1707) give 1.56 for Paranal, 1.30 for La Palma,
+1.42 for Cerro Tololo and 1.63 for Mauna Kea, with a mean of 1.5. `H` is the scale
+height of the atmosphere in metres.
+
 Plate scales in use: 0.309 for the SPIRIT infrared camera (12 µm pixels at the
 1 m telescopes' 8.0 m focal length, both read from the frame headers), 0.35 for
 the Andor iKon-L cameras (13.5 µm pixels, the published SPECULOOS value), 0.389
@@ -1096,9 +1101,9 @@ photometry_settings:
 ```
 # Main Summary
 # Aperture_radius  Diff_flux_std_dev  N_frames_used  sigma_scint_value
-              5        0.002345             145         1.234e-05
-              6        0.002123             145         1.234e-05  <- Best
-              7        0.002456             145         1.234e-05
+              5        0.002345             145         7.520e-04
+              6        0.002123             145         7.520e-04  <- Best
+              7        0.002456             145         7.520e-04
               ...
 
 # Star_0_data (target)
@@ -1110,6 +1115,9 @@ photometry_settings:
 # Star_1_data (comparison)
 # ...
 ```
+
+`sigma_scint_value` is the predicted scintillation noise of one exposure, as a
+fraction of the star's flux.
 
 ### 8. Post-Processing Analysis (`to_run_analysis`)
 

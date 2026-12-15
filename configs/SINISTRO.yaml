@@ -8,7 +8,10 @@ telescope_diameter: 1.0        # metres
 plate_scale: 0.389             # arcsec/pixel (PIXSCALE)
 gain: 1.0                      # LCO's reduced frames are already in electrons
 phpadu: 1.0
-scintillation: {C_Y: 1.56, H: 8000}
+
+# C_Y depends on the site (Osborn et al. 2015, Table 1). They give none for
+# Tenerife, so this is their mean. For Cerro Tololo use 1.42.
+scintillation: {C_Y: 1.5, H: 8000}
 
 # LCO has 1 m telescopes at several sites. These are the values for Tenerife
 # (SITEID tfn). For another site copy LATITUDE, LONGITUD and HEIGHT from the

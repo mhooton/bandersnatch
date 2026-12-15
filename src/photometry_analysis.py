@@ -498,6 +498,18 @@ def _frame_metadata(outdir, target, file_paths):
     return exp_times, altitudes
 
 
+def scintillation_noise(diameter, exptime, sec_zenith, altitude, C_Y, H):
+    """Scintillation noise of one exposure, as a fraction of the star's flux.
+
+    Equation 7 of Osborn et al. 2015 (MNRAS 452, 1707), which gives the square
+    of the value returned here. Lengths are in metres and times in seconds.
+    ``C_Y`` depends on the site; their Table 1 has values for several.
+    """
+    variance = (1e-5 * C_Y ** 2 * diameter ** (-4 / 3) / exptime
+                * sec_zenith ** 3 * np.exp(-2 * altitude / H))
+    return np.sqrt(variance)
+
+
 def calculate_precision_metrics(aperture_tables, config, outdir, target):
     """
     Calculate theoretical photometric precision for all apertures and stars.
@@ -584,15 +596,10 @@ def calculate_precision_metrics(aperture_tables, config, outdir, target):
         mean_altitude = np.mean(altitudes)
         mean_zenith_angle = 90.0 - mean_altitude
 
-        # Calculate scintillation using Osborn et al. formula
-        C_Y = scint_params['C_Y']
-        H = scint_params['H']
-
         sec_zenith = 1.0 / np.cos(np.radians(mean_zenith_angle))
-        altitude_factor = np.exp(-2 * observatory_altitude / H)
-
-        sigma_scint = (1e-5 * C_Y ** 2 * telescope_diameter ** (4 / 3) *
-                       (sec_zenith ** 3) * altitude_factor / mean_exp_time)
+        sigma_scint = scintillation_noise(
+            telescope_diameter, mean_exp_time, sec_zenith, observatory_altitude,
+            scint_params['C_Y'], scint_params['H'])
 
         logger.debug("Precision calculation parameters:")
         logger.debug("  Mean exposure time: %.2f s", mean_exp_time)
@@ -610,7 +617,7 @@ def calculate_precision_metrics(aperture_tables, config, outdir, target):
             mu_sky = np.mean(sky_final[:, star_num])
 
             # Calculate theoretical photometric precision
-            sigma_scint_variance = sigma_scint * mu_star ** 2
+            sigma_scint_variance = (sigma_scint * mu_star) ** 2
             noise_term = mu_star + sigma_scint_variance + n_pixels * (
                     mu_sky + dark_current * mean_exp_time + readout_noise ** 2)
 

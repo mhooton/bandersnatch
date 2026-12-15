@@ -6,7 +6,7 @@ observatory: {lat: 28.761921, lon: -17.877579, height: 2348}
 observatory_altitude: 2348
 plate_scale: 0.333             # arcsec/pixel (SECPPIX)
 phpadu: 1.0
-scintillation: {C_Y: 1.56, H: 8000}
+scintillation: {C_Y: 1.30, H: 8000}   # La Palma, Osborn et al. 2015
 
 # Raw frames as downloaded from the ING archive, in the standard place. To keep
 # them elsewhere, change this or set paths.raw_dir in a night's config.
