@@ -131,6 +131,66 @@ def build_instrument(config, config_dir):
     return instrument
 
 
+def target_coordinates(target, target_info):
+    """Sky position from a ``targets.yaml`` entry, or None when it has none.
+
+    Text is read as hours and degrees ("20:57:04.4", "+31:39:40"), numbers as
+    degrees. YAML turns an unquoted 20:57:04 into the number 75424, so a number
+    outside the possible range gets an error that mentions the quotes.
+    """
+    ra, dec = target_info.get('ra'), target_info.get('dec')
+    if ra is None or dec is None:
+        return None
+
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    try:
+        if isinstance(ra, str):
+            return SkyCoord(ra, dec, unit=(u.hourangle, u.deg))
+        ra, dec = float(ra), float(dec)
+        if not (0 <= ra <= 360 and -90 <= dec <= 90):
+            raise ValueError("outside the range of coordinates in degrees")
+        return SkyCoord(ra, dec, unit=u.deg)
+    except Exception as exc:
+        raise ValueError(
+            f"Cannot read the coordinates of '{target}' in targets.yaml "
+            f"(ra: {ra}, dec: {dec}): {exc}. Write them in quotes as "
+            f"hours and degrees, e.g. ra: \"20:57:04.4\" and "
+            f"dec: \"+31:39:40\", or as plain numbers in degrees.") from exc
+
+
+def check_time_inputs(targets, targets_config, observation_date, instrument):
+    """Stop now if the frame times could not be converted to BJD.
+
+    Cameras whose headers already give a barycentric time need nothing. For any
+    other, the correction is up to 8.3 minutes and depends on the target's
+    coordinates and the observatory, so a run without them is refused before
+    any frame is read.
+    """
+    if not instrument.needs_barycentric_correction:
+        return
+
+    if instrument.location is None:
+        raise ValueError(
+            f"{instrument.name}.yaml has no observatory position, which is "
+            f"needed to convert the frame times to BJD. Add a line such as "
+            f"observatory: {{lat: 28.76, lon: -17.88, height: 2348}}")
+
+    missing = []
+    for target in targets:
+        info = find_target_config_for_date(targets_config, target, observation_date)
+        # A target with no entry at all is reported when positions are resolved.
+        if info is not None and target_coordinates(target, info) is None:
+            missing.append(target)
+    if missing:
+        raise ValueError(
+            f"No ra and dec in targets.yaml for: {', '.join(missing)}. "
+            f"{instrument.name} frame times are not barycentric, and without "
+            f"the target's coordinates they could be wrong by up to 8.3 "
+            f"minutes. Add, for example, ra: \"20:57:04.4\" and "
+            f"dec: \"+31:39:40\" to each entry.")
+
+
 def resolve_target_positions(date_config, targets_config, all_targets,
                              instrument=None):
     """
@@ -252,25 +312,14 @@ def resolve_target_positions(date_config, targets_config, all_targets,
             adjusted_positions = instrument.to_trimmed_coords(
                 adjusted_positions).tolist()
 
-        # Sky coordinates for the barycentric correction.
+        # Sky coordinates, used only where frame times need the barycentric
+        # correction. check_time_inputs has already refused a run lacking them.
         coord = None
-        ra, dec = target_info.get('ra'), target_info.get('dec')
-        if ra is not None and dec is not None:
-            from astropy.coordinates import SkyCoord
-            import astropy.units as u
-            try:
-                coord = (SkyCoord(ra, dec, unit=(u.hourangle, u.deg))
-                         if isinstance(ra, str) else
-                         SkyCoord(float(ra), float(dec), unit=u.deg))
+        if instrument is not None and instrument.needs_barycentric_correction:
+            coord = target_coordinates(target, target_info)
+            if coord is not None:
                 logger.info("Target %s at %s (used for the BJD correction)",
                             target, coord.to_string('hmsdms'))
-            except Exception as exc:
-                logger.warning("Could not parse ra/dec for %s: %s", target, exc)
-        else:
-            logger.warning("No ra/dec in targets.yaml for %s; the barycentric "
-                           "correction will use the telescope pointing, which "
-                           "is accurate to about a millisecond for an on-axis "
-                           "target", target)
 
         initial_positions.append(adjusted_positions)
         tracking_stars.append(tracking_star)
@@ -745,6 +794,14 @@ def main():
     enabled_steps = [step for step, enabled in proc_flags.items() if enabled]
     logger.info(f"Enabled processing steps: {', '.join(enabled_steps)}")
 
+    # Check what the frame times need before spending time on the calibrations.
+    # The old list format does not name its targets, so it is checked later.
+    star0_positions = centroid_settings['star0_positions']
+    if ((proc_flags['to_centroid'] or proc_flags['to_aperture_photometry'])
+            and isinstance(star0_positions, dict)):
+        check_time_inputs(star0_positions, load_targets_config(config_dir),
+                          inst_settings['date'], instrument)
+
     # Create file lists
     if proc_flags['to_make_lists']:
         skip_existing = calib_params.get('skip_existing_lists', False)
@@ -985,6 +1042,8 @@ def main():
                 (targets_to_process, initial_positions, tracking_stars,
                  target_coords) = resolve_target_positions(
                     config, targets_config, all_targets, instrument)
+                check_time_inputs(targets_to_process, targets_config,
+                                  inst_settings['date'], instrument)
                 logger.info("Target positions resolved successfully")
             else:
                 # If not doing centroiding or photometry, process all targets

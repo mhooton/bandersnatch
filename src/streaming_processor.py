@@ -176,9 +176,9 @@ def process_images_streaming(instrument, reducer, outdir, run, target, config,
         raise RuntimeError("No images were successfully processed")
 
     if save_processed_images and processed_filenames:
-        from create_lists import write_liste
+        from create_lists import write_file_list
         try:
-            write_liste(processed_filenames, f"{run}_proc_{target}.list", outdir)
+            write_file_list(processed_filenames, f"{run}_proc_{target}.list", outdir)
             logger.info("Created processed frame list with %d files",
                         len(processed_filenames))
         except Exception as exc:

@@ -242,10 +242,10 @@ observatory: {lat: 28.7619, lon: -17.8776, height: 2348}
 
 **Target coordinates come from `targets.yaml`.** Each target entry gains `ra` and `dec`
 (sexagesimal or degrees), which are the authoritative source for the barycentric correction.
-Where they are absent the telescope pointing in the header is used as a fallback, and a warning
-names the target and the resulting uncertainty. For a target a few arcminutes off axis that
-approximation costs about a millisecond, so the fallback is usable but should not become the
-norm; `ra`/`dec` are added to entries as nights are processed.
+Where they are absent and the frame times are not already barycentric, the run stops before any
+frame is read and names the target. (This section first described a fallback to the telescope
+pointing in the header. It was never implemented: such runs recorded JD_TDB, up to 8.3 minutes
+from BJD_TDB. Corrected December 2026.)
 
 For SPECULOOS the YAML default is `{keyword: BJD-OBS, format: jd, scale: tdb, reference: mid}`,
 which is a pass-through and preserves the current tables exactly. The existing fallback
@@ -453,8 +453,6 @@ keywords:
   object: OBJECT
   airmass: {keywords: [AIRMASS, AMSTART]}
   altitude: {expr: "90 - 0.5*(ZDSTART + ZDEND)"}
-  pointing_ra: RA
-  pointing_dec: DEC
 
 time: {keyword: MJD-OBS, format: mjd, scale: utc, reference: start}
 
@@ -598,7 +596,7 @@ KELT16:
 ```
 
 Existing SPECULOOS entries need no change: those instruments have no trim, so raw and trimmed
-coordinates are identical, and `ra`/`dec` are optional with the pointing-centre fallback.
+coordinates are identical, and `ra`/`dec` are optional because `BJD-OBS` is already barycentric.
 
 ## 8. Testing and validation
 
@@ -645,7 +643,7 @@ Settled, September 2026:
 2. **Dark step for SPECULOOS.** The default recipe remains `[bias, dark, flat]`. Nothing
    changes for existing instruments.
 3. **Target coordinates.** `ra` and `dec` go in `targets.yaml` and are the authoritative source
-   for the BJD conversion. The pointing centre is a warned fallback only.
+   for the BJD conversion. A run that needs them and has none is refused.
 4. **Star position coordinates.** Positions are given in raw, untrimmed detector coordinates,
    because that is what is eyeballed before a first reduction. The pipeline converts once at
    load and works in trimmed coordinates thereafter. See section 4.10.

@@ -1,0 +1,13 @@
+# The stars. Positions are x, y pixels read off the first image, counting from
+# 0 (DS9 counts from 1, so subtract 1 from each). The target comes first.
+targets:
+  ExampleStar:
+    - start_date: "20240101"
+      ra: "08:00:00"           # keep the quotes
+      dec: "+25:00:00"
+      all_star_positions:
+        - [100, 104]           # star 0: the target
+        - [48, 150]            # star 1: comparison
+        - [155, 52]            # star 2: comparison
+        - [52, 48]             # star 3: comparison
+      tracking_star: 1         # a bright, isolated star to follow

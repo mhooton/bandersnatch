@@ -1,0 +1,12 @@
+# The camera. One of these per instrument; real ones are in configs/.
+instrument_name: "EXAMPLE"
+telescope_diameter: 1.0        # metres
+plate_scale: 0.35              # arcsec per pixel
+gain: 1.0                      # electrons per ADU
+phpadu: 1.0
+scintillation: {C_Y: 1.30, H: 8000}   # the site: see the README
+
+# The frames record UTC at the start of each exposure. The pipeline turns that
+# into BJD at mid-exposure, using this position and the target's coordinates.
+time: {keyword: MJD-OBS, format: mjd, scale: utc, reference: start}
+observatory: {lat: 28.76, lon: -17.88, height: 2350}

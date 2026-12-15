@@ -12,7 +12,7 @@ import os
 import numpy as np
 from astropy.io import fits
 
-from create_lists import write_liste
+from create_lists import write_file_list
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +55,14 @@ def reduce_science_frames(instrument, reducer, outdir, run, target,
     if not filenames:
         raise ValueError(f"No science frames found for target {target}")
 
+    # Reduction on its own does not look up the target's coordinates. Record an
+    # unknown time rather than one that is not a BJD.
+    time_known = (target_coord is not None
+                  or not instrument.needs_barycentric_correction)
+    if not time_known:
+        logger.warning("No coordinates for %s in a reduction-only run: "
+                       "bjd_mid will be blank in frames.fits", target)
+
     run_dir = outdir / target / run
     os.makedirs(run_dir, exist_ok=True)
     logger.debug("Created output directory: %s", run_dir)
@@ -76,7 +84,8 @@ def reduce_science_frames(instrument, reducer, outdir, run, target,
             output_filenames.append(output_filename)
             record = dict(record)
             record.update(file=str(filename), processed=output_filename,
-                          bjd_mid=instrument.compute_bjd(frame.meta, target_coord),
+                          bjd_mid=(instrument.compute_bjd(frame.meta, target_coord)
+                                   if time_known else float("nan")),
                           exptime=frame.meta.exptime, airmass=frame.meta.airmass,
                           altitude=frame.meta.altitude, filter=frame.meta.filter)
             records.append(record)
@@ -96,7 +105,7 @@ def reduce_science_frames(instrument, reducer, outdir, run, target,
     from streaming_processor import write_frames_table
     write_frames_table(outdir / target, records)
 
-    write_liste(output_filenames, f"{run}_proc_{target}.list", outdir)
+    write_file_list(output_filenames, f"{run}_proc_{target}.list", outdir)
     logger.info("Created processed frame list: %s_proc_%s.list with %d files",
                 run, target, len(output_filenames))
     logger.info("Science frame reduction completed for target %s", target)

@@ -293,6 +293,66 @@ def test_wfc_time_converts_mjd_start_to_bjd_mid(tmp_path):
     assert offset != pytest.approx(offset_pole, abs=1.0)   # correction applied
 
 
+@pytest.mark.parametrize("missing,match", [
+    ("coordinates", "ra and dec"), ("observatory", "observatory")])
+def test_bjd_without_its_inputs_is_an_error(tmp_path, missing, match):
+    """Without these the result was an uncorrected time labelled as a BJD."""
+    from astropy.coordinates import SkyCoord
+    cfg = dict(WFC_CFG)
+    coord = SkyCoord("20h57m04.44s", "+31d39m39.6s")
+    if missing == "observatory":
+        del cfg["observatory"]
+    else:
+        coord = None
+    p = tmp_path / "f.fits"
+    make_wfc_file(p)
+    inst = Instrument(cfg)
+    with pytest.raises(ValueError, match=match):
+        inst.compute_bjd(inst.read_meta(p), coord)
+
+
+def targets_with(**entry):
+    entry = {"start_date": "20200101", "all_star_positions": [[60.0, 100.0]],
+             "tracking_star": 0, **entry}
+    return {"targets": {"Targ": [entry]}}
+
+
+def test_run_is_refused_without_target_coordinates():
+    from run import check_time_inputs
+    wfc = Instrument(WFC_CFG)
+    with pytest.raises(ValueError, match="No ra and dec in targets.yaml for: Targ"):
+        check_time_inputs(["Targ"], targets_with(), "20240115", wfc)
+    check_time_inputs(["Targ"], targets_with(ra="20:57:04.4", dec="+31:39:40"),
+                      "20240115", wfc)
+    # SPECULOOS headers are already barycentric, so nothing is needed.
+    check_time_inputs(["Targ"], targets_with(), "20240115", Instrument(SPEC_CFG))
+
+
+def test_run_is_refused_without_an_observatory():
+    from run import check_time_inputs
+    cfg = {k: v for k, v in WFC_CFG.items() if k != "observatory"}
+    with pytest.raises(ValueError, match="no observatory position"):
+        check_time_inputs(["Targ"], targets_with(ra=314.27, dec=31.66),
+                          "20240115", Instrument(cfg))
+
+
+def test_target_coordinates_accepts_text_and_degrees():
+    from run import target_coordinates
+    text = target_coordinates("Targ", {"ra": "20:57:04.4", "dec": "+31:39:40"})
+    degrees = target_coordinates("Targ", {"ra": 314.268333, "dec": 31.661111})
+    assert text.separation(degrees).arcsec < 0.1
+    assert target_coordinates("Targ", {}) is None
+
+
+def test_unquoted_sexagesimal_coordinates_are_caught():
+    """YAML reads an unquoted 20:57:04 as the number 75424."""
+    from run import target_coordinates
+    entry = yaml.safe_load("{ra: 20:57:04, dec: 31:39:40}")
+    assert entry["ra"] == 75424
+    with pytest.raises(ValueError, match="in quotes"):
+        target_coordinates("Targ", entry)
+
+
 def test_missing_time_keyword_is_an_error(tmp_path):
     cfg = dict(SPEC_CFG)
     cfg["time"] = {"keyword": "NOSUCH-TIME", "format": "jd", "scale": "tdb"}

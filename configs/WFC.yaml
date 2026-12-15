@@ -1,0 +1,105 @@
+# Isaac Newton Telescope Wide Field Camera
+# Four EEV42-80 CCDs read as four extensions of one file.
+instrument_name: "WFC"
+telescope_diameter: 2.5        # metres
+observatory: {lat: 28.761921, lon: -17.877579, height: 2348}
+observatory_altitude: 2348
+plate_scale: 0.333             # arcsec/pixel (SECPPIX)
+phpadu: 1.0
+scintillation: {C_Y: 1.30, H: 8000}   # La Palma, Osborn et al. 2015
+
+# Raw frames as downloaded from the ING archive, in the standard place. To keep
+# them elsewhere, change this or set paths.raw_dir in a night's config.
+raw_dir: "{topdir}/Observations/{inst}/images/{date}"
+file_patterns: ["*.fits.fz", "*.fits", "*.fit"]
+search_subdirectories: false
+
+# Per-chip keywords (GAIN, READNOIS, BIASSEC) live in the extension headers,
+# so both the primary and the selected extension are merged.
+header_hdus: [0, data]
+
+# Gains and read noises are the nominal values from the extension headers.
+# The overscan section is NOT taken from BIASSEC: on CCD2 that keyword points
+# at illuminated pixels. Columns 2102-2154 are the clean post-scan strip on
+# every chip, with a scatter of 2 to 7 ADU.
+detectors:
+  CCD1:
+    hdu: extension1
+    trim: "[54:2101,1:4096]"
+    overscan: "[2102:2154,1:4096]"
+    gain: 2.8
+    read_noise: 6.4
+    saturation: 65535
+  CCD2:
+    hdu: extension2
+    trim: "[54:2101,1:4096]"
+    overscan: "[2102:2154,1:4096]"
+    gain: 3.0
+    read_noise: 6.9
+    saturation: 65535
+  CCD3:
+    hdu: extension3
+    trim: "[54:2101,1:4096]"
+    overscan: "[2102:2154,1:4096]"
+    gain: 2.5
+    read_noise: 5.5
+    saturation: 65535
+  CCD4:
+    hdu: extension4
+    trim: "[54:2101,1:4096]"
+    overscan: "[2102:2154,1:4096]"
+    gain: 2.9
+    read_noise: 5.8
+    saturation: 65535
+    bad_columns: [1743, 1744]
+default_detector: CCD4
+
+# Star positions in targets.yaml are read off raw, untrimmed frames.
+coordinates: raw
+
+keywords:
+  exptime: EXPTIME
+  object: OBJECT
+  filter: {keyword: WFFBAND, strip: true}
+  airmass: {keywords: [AIRMASS, AMSTART]}
+  altitude: {expr: "90 - 0.5*(ZDSTART + ZDEND)"}   # no ALTITUDE keyword
+
+# MJD-OBS is UTC at the start of the exposure; the pipeline adds half the
+# exposure and applies the barycentric correction towards the target.
+time: {keyword: MJD-OBS, format: mjd, scale: utc, reference: start}
+
+# IMAGETYP is only ever 'zero' or 'object', so frame type comes from OBSTYPE
+# plus the free-text OBJECT. Order matters: the NLtest block is an r-band
+# dome-lamp linearity sequence, not a flat.
+classification:
+  - {type: bias,    where: {OBSTYPE: BIAS}}
+  - {type: ignore,  where: {OBJECT: {regex: "(?i)^NLtest"}}}
+  - {type: flat,    where: {OBJECT: {regex: "(?i)flat"}}}
+  - {type: fringe,  where: {OBJECT: {regex: "(?i)fringe"}}}
+  - {type: science, where: {OBSTYPE: TARGET}}
+dome_flat: {OBJECT: {regex: "(?i)domeflat"}}
+
+# Twilight sky flats only. Dome and sky flats agree in small-scale structure
+# to a correlation of 0.945 and neither is fringe-contaminated, so either
+# would serve; sky flats win on illumination pattern.
+flat_sources: [sky]
+
+# No darks: the CCDs run at about 152 K.
+reduction:
+  steps: [overscan, bias, flat, fringe]
+  overscan: {method: median}
+
+# Whole-image robust fit of the science frame against the fringe template.
+# template_smooth_sigma is not optional: fitting against an unsmoothed
+# template biases the recovered scale low by 15 to 25 per cent.
+fringe:
+  highpass_sigma: 120
+  template_smooth_sigma: 2
+  star_mask: {smooth: 3, threshold_mad: 4, dilate: 12, border: 40}
+  fit: {plane: true, clip_sigma: 3, iterations: 3, subsample: 7}
+
+bad_pixel_correction:
+  hot_sigma_threshold: 5
+  cold_sigma_threshold: 5
+  flat_threshold: 0.5
+  overwrite_existing: false

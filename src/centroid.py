@@ -187,8 +187,8 @@ def get_brightest_pixels(poststamp, x_position, y_position, boxsize):
         bright_value = stamp[bright_location]
 
         # Convert to original image coordinates
-        brightest[0, i] = bright_location[1] + x_position[i] - boxsize  # x coordinate
-        brightest[1, i] = bright_location[0] + y_position[i] - boxsize  # y coordinate
+        brightest[0, i] = bright_location[1] + int(x_position[i]) - boxsize  # x coordinate
+        brightest[1, i] = bright_location[0] + int(y_position[i]) - boxsize  # y coordinate
         brightest[2, i] = bright_value
 
         logger.debug("Star %d brightest pixel: (%.1f, %.1f) value=%.2f",
@@ -393,6 +393,13 @@ def centroids_onestar(poststamp, x_init, y_init, mean_background, sd_background,
     logger.debug("Calculating centroids using tracking star %d with %.1f sigma cutoff",
                  tracking_star, sd_cutoff)
 
+    # create_poststamp centres the cutout on the whole-pixel part of the starting
+    # position, so that position sits at boxsize plus its decimal part within the
+    # cutout. Offsets are measured from there; measuring them from boxsize would
+    # add the decimal part to every star's position.
+    start_x = boxsize + (x_init[tracking_star] - int(x_init[tracking_star]))
+    start_y = boxsize + (y_init[tracking_star] - int(y_init[tracking_star]))
+
     # Use tracking star to determine offset
     if sd_background[tracking_star] > 0:
         tracking_stamp = poststamp[:, :, tracking_star]
@@ -421,8 +428,8 @@ def centroids_onestar(poststamp, x_init, y_init, mean_background, sd_background,
         elif num_features == 1:
             # Only one component - use it
             component_coords = np.where(labeled_array == 1)
-            mean_x_offset = np.mean(component_coords[1]) - boxsize  # x coordinates
-            mean_y_offset = np.mean(component_coords[0]) - boxsize  # y coordinates
+            mean_x_offset = np.mean(component_coords[1]) - start_x  # x coordinates
+            mean_y_offset = np.mean(component_coords[0]) - start_y  # y coordinates
 
             logger.debug("Single component offset: x=%.2f, y=%.2f (from %d pixels)",
                          mean_x_offset, mean_y_offset, len(component_coords[0]))
@@ -480,8 +487,8 @@ def centroids_onestar(poststamp, x_init, y_init, mean_background, sd_background,
                 mean_x[:] = 0.0
                 mean_y[:] = 0.0
             else:
-                mean_x_offset = np.mean(component_coords[1]) - boxsize  # x coordinates
-                mean_y_offset = np.mean(component_coords[0]) - boxsize  # y coordinates
+                mean_x_offset = np.mean(component_coords[1]) - start_x  # x coordinates
+                mean_y_offset = np.mean(component_coords[0]) - start_y  # y coordinates
 
                 # Check if component is very small
                 if len(component_coords[0]) <= 3:
@@ -521,8 +528,8 @@ def centroids_onestar(poststamp, x_init, y_init, mean_background, sd_background,
 
                 # Use the closest isolated pixel
                 component_coords = np.where(labeled_array == closest_component)
-                mean_x_offset = component_coords[1][0] - boxsize
-                mean_y_offset = component_coords[0][0] - boxsize
+                mean_x_offset = component_coords[1][0] - start_x
+                mean_y_offset = component_coords[0][0] - start_y
 
                 logger.debug("Using closest isolated pixel: offset x=%.2f, y=%.2f",
                              mean_x_offset, mean_y_offset)
