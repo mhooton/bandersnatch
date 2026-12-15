@@ -10,6 +10,8 @@
 #   ./batch_run.sh --staged --staging-dir /tmp/bandersnatch config*.yaml
 
 set -u  # Exit on undefined variables
+# The bash that comes with macOS (3.2) counts an empty array as undefined, so
+# arrays that may be empty are written ${name[@]+"${name[@]}"}.
 set +e  # Don't exit on command failures (we handle them)
 
 # Default configuration
@@ -22,7 +24,7 @@ VERBOSE=false
 RESUME_MODE=false
 AUTO_DISCOVER=false
 CONFIG_LIST_FILE=""
-TOPDIR="/Users/matthewhooton"  # Default topdir
+TOPDIR="$HOME"  # Default topdir
 CONFIGS_DIR="${TOPDIR}/bandersnatch_runs/configs"
 BATCH_DIR="${TOPDIR}/bandersnatch_runs/batch_runs"
 
@@ -69,7 +71,7 @@ Usage: $0 [OPTIONS] [CONFIG_FILES...]
 Options:
     -h, --help              Show this help message
     -l, --list FILE         Read config files from FILE (searches in configs directory if not found locally)
-    -a, --auto-discover     Auto-discover all .yaml files in configs directory
+    -a, --auto-discover     Process every night's file in the configs directory
     -t, --timeout SECONDS  Timeout for each run (default: $TIMEOUT_SECONDS)
     -p, --parallel JOBS     Run JOBS configs in parallel (default: $PARALLEL_JOBS)
     -d, --dry-run           Validate configs without running pipeline
@@ -225,7 +227,7 @@ validate_prerequisites() {
 # State management functions for staged pipeline
 get_state_file() {
     local config="$1"
-    local stage="$2"  # raw_copying, raw_ready, processing, output_copying, complete
+    local stage="$2"  # raw_copying, raw_ready, processing, output_copying, complete, failed
     local config_basename=$(basename "$config" .yaml)
     echo "${BATCH_RUN_DIR}/${config_basename}.${stage}"
 }
@@ -240,6 +242,14 @@ check_state() {
     local config="$1"
     local stage="$2"
     [[ -f "$(get_state_file "$config" "$stage")" ]]
+}
+
+# Give up on a config, so that nothing goes on waiting for it
+mark_failed() {
+    local config="$1"
+    local config_basename=$(basename "$config" .yaml)
+    echo "FAILED" > "${BATCH_RUN_DIR}/${config_basename}.status"
+    set_state "$config" "failed"
 }
 
 clear_state() {
@@ -368,39 +378,42 @@ copy_output_data() {
     fi
 }
 
-# Function to wait for raw data to be ready with retry logic
+# Function to wait for raw data to be ready. Gives up if the copy fails, or
+# after MAX_COPY_RETRIES x COPY_RETRY_INTERVAL seconds.
 wait_for_raw_data_ready() {
     local config="$1"
-    local retries=0
+    local waited=0
+    local limit=$((MAX_COPY_RETRIES * COPY_RETRY_INTERVAL))
 
     log_info "Waiting for raw data to be ready for: $config"
 
-    while [[ $retries -lt $MAX_COPY_RETRIES ]]; do
+    while [[ $waited -lt $limit ]]; do
         if check_state "$config" "raw_ready"; then
             log_success "Raw data ready for: $config"
             return 0
         fi
-
-        log_info "Raw data not ready for $config, waiting... (attempt $((retries + 1))/$MAX_COPY_RETRIES)"
-        sleep $COPY_RETRY_INTERVAL
-        retries=$((retries + 1))
+        if check_state "$config" "failed"; then
+            return 1
+        fi
+        sleep 2
+        waited=$((waited + 2))
     done
 
-    log_error "Raw data copy timed out for $config after $MAX_COPY_RETRIES attempts"
-    log_error "Skipping this config and moving to next"
+    log_error "Raw data copy for $config not finished after ${limit}s"
+    log_error "Allow longer with --max-retries or --retry-interval"
     return 1
 }
 
-# Function to wait for previous output transfer to complete
+# Function to wait for previous output transfer to finish, one way or the other
 wait_for_previous_output_complete() {
     local prev_config="$1"
 
-    if [[ -n "$prev_config" ]] && ! check_state "$prev_config" "complete"; then
+    [[ -z "$prev_config" ]] && return 0
+    if ! check_state "$prev_config" "complete" && ! check_state "$prev_config" "failed"; then
         log_info "Waiting for previous output transfer to complete: $prev_config"
-        while ! check_state "$prev_config" "complete"; do
-            sleep 30  # Check every 30 seconds
+        while ! check_state "$prev_config" "complete" && ! check_state "$prev_config" "failed"; do
+            sleep 2
         done
-        log_success "Previous output transfer completed: $prev_config"
     fi
 }
 
@@ -424,11 +437,11 @@ process_config_locally() {
         return 0
     fi
 
-    # Prepare command with staging arguments
-    local cmd="python3 '$PYTHON_SCRIPT' '$config' --local-staging --staging-dir '$staging_base'"
+    # Read and write under the staging folder instead of the config's topdir
+    local cmd="python3 '$PYTHON_SCRIPT' '$config' --topdir '$staging_base'"
 
     # Add pipeline arguments
-    for arg in "${PIPELINE_ARGS[@]}"; do
+    for arg in ${PIPELINE_ARGS[@]+"${PIPELINE_ARGS[@]}"}; do
         cmd="$cmd '$arg'"
     done
 
@@ -485,11 +498,19 @@ run_staged_pipeline() {
 
     log_info "Starting staged pipeline with ${total_configs} configs"
 
+    # A resumed batch reuses its folder, so clear what the last attempt left
+    local config stage
+    for config in "${configs[@]}"; do
+        for stage in raw_copying raw_ready processing output_copying complete failed; do
+            clear_state "$config" "$stage"
+        done
+    done
+
     # Start copying first dataset
     if [[ ${#configs[@]} -gt 0 ]]; then
         next_config="${configs[0]}"
         set_state "$next_config" "raw_copying"
-        copy_raw_data "$next_config" &
+        { copy_raw_data "$next_config" || mark_failed "$next_config"; } &
         log_info "Started copying raw data for first config: $next_config"
     fi
 
@@ -509,9 +530,11 @@ run_staged_pipeline() {
         fi
 
         # Wait for current config's raw data to be ready
+        local raw_data_ready=true
         if ! wait_for_raw_data_ready "$processing_config"; then
             log_error "Skipping processing for $processing_config due to raw data copy failure"
-            continue
+            mark_failed "$processing_config"
+            raw_data_ready=false
         fi
 
         # Wait for previous output transfer to complete before starting next raw copy
@@ -520,19 +543,22 @@ run_staged_pipeline() {
         # Start copying next config's raw data (if exists)
         if [[ -n "$next_config" ]]; then
             set_state "$next_config" "raw_copying"
-            copy_raw_data "$next_config" &
+            { copy_raw_data "$next_config" || mark_failed "$next_config"; } &
             log_info "Started copying raw data for next config: $next_config"
         fi
+
+        [[ "$raw_data_ready" == "true" ]] || continue
 
         # Process current config locally
         set_state "$processing_config" "processing"
         if process_config_locally "$processing_config" "$current_index" "$total_configs"; then
             # Start output copy in background
             set_state "$processing_config" "output_copying"
-            copy_output_data "$processing_config" &
+            { copy_output_data "$processing_config" || mark_failed "$processing_config"; } &
             log_info "Started copying output data for: $processing_config"
         else
             log_error "Processing failed for $processing_config, skipping output copy"
+            set_state "$processing_config" "failed"
             # Clean up local staging for failed run
             local config_basename=$(basename "$processing_config" .yaml)
             rm -rf "${LOCAL_STAGING_DIR}/${config_basename}"
@@ -546,7 +572,7 @@ run_staged_pipeline() {
         wait_for_previous_output_complete "$last_config"
     fi
 
-    log_success "Staged pipeline completed!"
+    log_info "Staged pipeline finished"
 }
 
 # Function to discover config files
@@ -555,9 +581,14 @@ discover_configs() {
 
     if [[ "$AUTO_DISCOVER" == "true" ]]; then
         log_info "Auto-discovering config files in $CONFIGS_DIR" >&2
-        while IFS= read -r -d '' file; do
-            configs+=("$(basename "$file")")
-        done < <(find "$CONFIGS_DIR" -name "*.yaml" -o -name "*.yml" -print0 2>/dev/null | sort -z)
+        # The folder also holds camera files and targets.yaml. Only a night's
+        # file has instrument_settings.
+        local file
+        for file in "$CONFIGS_DIR"/*.yaml "$CONFIGS_DIR"/*.yml; do
+            if [[ -f "$file" ]] && grep -q "^instrument_settings:" "$file"; then
+                configs+=("$(basename "$file")")
+            fi
+        done
 
     elif [[ -n "$CONFIG_LIST_FILE" ]]; then
         log_info "Reading config files from $CONFIG_LIST_FILE" >&2
@@ -725,7 +756,7 @@ run_single_config() {
     local cmd="python3 '$PYTHON_SCRIPT' '$config'"
 
     # Add pipeline arguments
-    for arg in "${PIPELINE_ARGS[@]}"; do
+    for arg in ${PIPELINE_ARGS[@]+"${PIPELINE_ARGS[@]}"}; do
         cmd="$cmd '$arg'"
     done
 
@@ -791,7 +822,7 @@ run_configs_parallel() {
                     unset pids[$i]
                 fi
             done
-            pids=("${pids[@]}")  # Reindex array
+            pids=(${pids[@]+"${pids[@]}"})  # Reindex array
             sleep 1
         done
 
@@ -805,7 +836,7 @@ run_configs_parallel() {
     done
 
     # Wait for remaining jobs
-    for pid in "${pids[@]}"; do
+    for pid in ${pids[@]+"${pids[@]}"}; do
         wait "$pid"
         results+=($?)
     done

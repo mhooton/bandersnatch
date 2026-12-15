@@ -103,4 +103,5 @@ expected from photon noise, scintillation, the sky, readout and dark current.
 When calibration, following the stars and photometry are all switched on, each image
 goes through the three in turn and only the measurements are kept. This is faster and
 saves disk space. To keep the calibrated images as well, add
-`save_processed_images_streaming: true` to the night's file.
+`save_processed_images_streaming: true` to the night's file. You don't need them to
+[repeat the photometry](running.md#running-it-again).

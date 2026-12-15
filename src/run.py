@@ -472,6 +472,9 @@ def parse_arguments():
     parser.add_argument('--date', help='Override observation date (YYYYMMDD)')
     parser.add_argument('--inst', help='Override instrument name')
     parser.add_argument('--run', help='Override run number')
+    parser.add_argument('--topdir',
+                        help='Override paths.topdir, the folder holding '
+                             'Observations/ and bandersnatch_runs/')
     parser.add_argument('--detector',
                         help='Override which detector to process (multi-detector '
                              'instruments only)')
@@ -577,6 +580,8 @@ def merge_config_with_args(config, args):
         config['instrument_settings']['run'] = args.run
     if getattr(args, 'detector', None):
         config['instrument_settings']['detector'] = args.detector
+    if getattr(args, 'topdir', None):
+        config['paths']['topdir'] = args.topdir
 
     # Update run_name (always generated from inst and date)
     inst = config['instrument_settings']['inst']
@@ -685,6 +690,57 @@ def _first_science_file(outdir, run, target):
     """First entry of a target's science list, for reading the filter."""
     with open(outdir / "calib" / f"{run}_image_{target}.list") as f:
         return f.readline().strip()
+
+
+def build_reducer(instrument, outdir, run, target, bad_pixel_map):
+    """The calibration chain for one target, with its master frames loaded."""
+    from streaming_processor import load_calibration_frames
+    filter_name = instrument.read_meta(
+        _first_science_file(outdir, run, target)).filter
+    frames = load_calibration_frames(instrument, outdir, run, filter_name)
+    fringe_template = None
+    if 'fringe' in instrument.steps:
+        from master_calibrations import load_fringe_map
+        fringe_template = load_fringe_map(
+            outdir / "calib" / f"{run}_fringe_map_{filter_name}.fits",
+            instrument, filter_name,
+            expected_shape=frames['flat'].shape if 'flat' in frames else None)
+    return Reducer(instrument, frames, bad_pixel_map=bad_pixel_map,
+                   fringe_template=fringe_template)
+
+
+def calibrated_image_loader(instrument, outdir, run, target, bad_pixel_map):
+    """A function that returns the calibrated image for a path in centroids.fits.
+
+    When reduction, centroiding and photometry run together the calibrated
+    images are not kept, and centroids.fits names the raw ones. Those are
+    calibrated here as they are read, so repeating only the photometry measures
+    the same images as the full run did.
+    """
+    from astropy.table import Table
+
+    def was_saved(path):
+        # reduce_science and the streaming processor both save calibrated
+        # images as {target}/{run}/proc{name}.
+        path = Path(path)
+        return (path.name.startswith('proc')
+                and path.parts[-3:-1] == (target, str(run)))
+
+    table = Table.read(outdir / target / "centroiding" / "centroids.fits")
+    reducer = None
+    if not all(was_saved(str(path)) for path in table['File']):
+        logging.getLogger(__name__).info(
+            "The calibrated images of %s were not kept; calibrating the raw "
+            "ones again as they are measured", target)
+        reducer = build_reducer(instrument, outdir, run, target, bad_pixel_map)
+
+    def load(path):
+        if was_saved(path):
+            with fits.open(path) as hdul:
+                return hdul[0].data.astype(float)
+        return reducer.reduce(instrument.open_frame(path))[0]
+
+    return load
 
 
 def setup_paths(config, instrument):
@@ -1066,29 +1122,9 @@ def main():
                 if use_streaming:
                     logger.info(f"Using streaming processing for target {target}")
 
-                    # Get filter from first image to load correct flat
-                    list_file = outdir / "calib" / f"{inst_settings['run']}_image_{target}.list"
-                    with open(list_file) as f:
-                        first_filename = f.readline().strip()
-
-                    filter_name = instrument.read_meta(first_filename).filter
-
-                    # Load calibration frames
-                    from streaming_processor import load_calibration_frames, process_images_streaming
-                    calib_frames = load_calibration_frames(
-                        instrument, outdir, inst_settings['run'], filter_name)
-                    fringe_template = None
-                    if 'fringe' in instrument.steps:
-                        from master_calibrations import load_fringe_map
-                        fringe_path = (caldir /
-                                       f"{inst_settings['run']}_fringe_map_{filter_name}.fits")
-                        fringe_template = load_fringe_map(
-                            fringe_path, instrument, filter_name,
-                            expected_shape=calib_frames['flat'].shape
-                            if 'flat' in calib_frames else None)
-                    reducer = Reducer(instrument, calib_frames,
-                                      bad_pixel_map=bpm,
-                                      fringe_template=fringe_template)
+                    from streaming_processor import process_images_streaming
+                    reducer = build_reducer(instrument, outdir,
+                                            inst_settings['run'], target, bpm)
 
                     # Prepare parameters
                     initial_position = initial_positions[i]
@@ -1138,21 +1174,9 @@ def main():
                     if proc_flags['to_reduce_science_images']:
                         logger.info(f"Performing reduction for target {target}")
                         try:
-                            seq_filter = instrument.read_meta(
-                                _first_science_file(outdir, inst_settings['run'],
-                                                    target)).filter
-                            from streaming_processor import load_calibration_frames
-                            seq_calib = load_calibration_frames(
-                                instrument, outdir, inst_settings['run'], seq_filter)
-                            seq_fringe = None
-                            if 'fringe' in instrument.steps:
-                                from master_calibrations import load_fringe_map
-                                seq_fringe = load_fringe_map(
-                                    caldir / f"{inst_settings['run']}_fringe_map_{seq_filter}.fits",
-                                    instrument, seq_filter)
-                            seq_reducer = Reducer(instrument, seq_calib,
-                                                  bad_pixel_map=bpm,
-                                                  fringe_template=seq_fringe)
+                            seq_reducer = build_reducer(
+                                instrument, outdir, inst_settings['run'],
+                                target, bpm)
                             _ = reduce_science_frames(
                                 instrument, seq_reducer, outdir,
                                 inst_settings['run'], target,
@@ -1164,6 +1188,15 @@ def main():
 
                     # Centroiding
                     if proc_flags['to_centroid']:
+                        proc_list = caldir / f"{inst_settings['run']}_proc_{target}.list"
+                        if not proc_list.exists():
+                            raise FileNotFoundError(
+                                f"There are no calibrated images of {target} to "
+                                f"find the stars in. They are not kept when all "
+                                f"the stages run together. Leave "
+                                f"to_reduce_science_images on, and use "
+                                f"--skip-existing-bias, --skip-existing-dark and "
+                                f"--skip-existing-flat to save time.")
                         logger.info(f"Performing centroiding for target {target}")
                         initial_position = initial_positions[i]
                         tracking_star = tracking_stars[i]
@@ -1202,8 +1235,12 @@ def main():
                                        photometry_settings['SKYRAD_inner'],
                                        photometry_settings['SKYRAD_outer'],
                                        photometry_settings['sky_suppress'],
+                                       median_filter_window=photometry_settings['median_filter_window'],
                                        bad_pixel_map=bpm,
-                                       exact=photometry_settings.get('exact_apertures', False))
+                                       exact=photometry_settings.get('exact_apertures', False),
+                                       load_image=calibrated_image_loader(
+                                           instrument, outdir,
+                                           inst_settings['run'], target, bpm))
                             logger.info(f"Aperture photometry completed for {target}")
                         except Exception as e:
                             logger.error(f"Failed to perform aperture photometry for {target}: {e}")
