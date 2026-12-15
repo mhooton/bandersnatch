@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE))
 
-from aper import aper                                  # noqa: E402
+from quoits.aper import aper                                  # noqa: E402
 from make_synthetic_night import SPEC, gaussian_star  # noqa: E402
 
 READ_NOISE_ADU = 6.0        # as in make_synthetic_night.write_speculoos

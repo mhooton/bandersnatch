@@ -1,10 +1,9 @@
-#!/usr/bin/env python3
 """Make a small synthetic night to try quoits on.
 
 The night has four defocused stars, imperfect guiding with one sudden jump,
 and a transit of the target. Nothing is downloaded.
 
-    python examples/make_example_night.py ~/quoits_example
+    quoits example ~/quoits_example
 
 This writes the frames and the three config files a run needs, then prints the
 command that processes them. The stars, the planet and the sky are invented.
@@ -17,7 +16,7 @@ import numpy as np
 from astropy.io import fits
 
 HERE = Path(__file__).resolve().parent
-CONFIGS = HERE / "configs"
+CONFIGS = HERE / "example_files"
 
 SEED = 20240115
 DATE = "20240115"
@@ -120,6 +119,7 @@ def make_night(topdir):
 
 def main():
     parser = argparse.ArgumentParser(
+        prog="quoits example",
         description="Make a small synthetic night to try quoits on.")
     parser.add_argument("topdir", help="folder to create it in, "
                                        "e.g. ~/quoits_example")
@@ -127,10 +127,9 @@ def main():
 
     config = make_night(args.topdir)
     topdir = config.parent.parent.parent
-    run_py = HERE.parent / "src" / "run.py"
     print(f"Made a night of synthetic frames in {topdir}\n")
     print("Process it with:\n")
-    print(f'  python "{run_py}" "{config}"\n')
+    print(f'  quoits run "{config}"\n')
     print("The light curves will be in:\n")
     print(f"  {topdir}/quoits_runs/EXAMPLE_{DATE}/ExampleStar/photometry/plots")
     return 0

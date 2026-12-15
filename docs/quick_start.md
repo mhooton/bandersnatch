@@ -1,18 +1,18 @@
 # Quick start
 
-You need Python 3.11 or later, and conda.
+You need Python 3.11 or later, on macOS or Linux.
 
 ```bash
-git clone https://github.com/mhooton/quoits
-cd quoits
-conda env create -f environment.yml
-conda activate quoits
+pip install quoits
 ```
+
+It's best in an environment of its own. With conda, for example, run
+`conda create -n quoits python=3.12` and `conda activate quoits` first.
 
 ## Make a night to practise on
 
 ```bash
-python examples/make_example_night.py ~/quoits_example
+quoits example ~/quoits_example
 ```
 
 This makes 158 small synthetic images: bias frames, darks, flats, and three hours
@@ -23,14 +23,14 @@ downloaded.
 It also writes the three files that tell quoits about the camera, the stars
 and the night. They are short and commented, and worth a look:
 
-- [`EXAMPLE.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/EXAMPLE.yaml), the camera
-- [`targets.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/targets.yaml), the stars
-- [`20240115.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/20240115.yaml), the night
+- [`EXAMPLE.yaml`](https://github.com/mhooton/quoits/blob/main/src/quoits/example_files/EXAMPLE.yaml), the camera
+- [`targets.yaml`](https://github.com/mhooton/quoits/blob/main/src/quoits/example_files/targets.yaml), the stars
+- [`20240115.yaml`](https://github.com/mhooton/quoits/blob/main/src/quoits/example_files/20240115.yaml), the night
 
 ## Process it
 
 ```bash
-python src/run.py ~/quoits_example/quoits_runs/configs/20240115.yaml
+quoits run ~/quoits_example/quoits_runs/configs/20240115.yaml
 ```
 
 The run takes well under a minute. The results are in

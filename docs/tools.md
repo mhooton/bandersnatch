@@ -1,11 +1,12 @@
 # Plotting and exporting
 
-These scripts work on a finished run. In each, the first argument is your `topdir`.
+These commands work on a finished run. In the first two, the first argument is your
+`topdir`.
 
 ## Plot a light curve
 
 ```bash
-python src/plot_differential_lc.py /path/to/topdir MYCAMERA_20260314 MyStar 8 \
+quoits plot /path/to/topdir MYCAMERA_20260314 MyStar 8 \
   --time-bin-size 0.005 --output transit.png
 ```
 
@@ -18,7 +19,7 @@ limits, colours and labels; `--help` lists them.
 format:
 
 ```bash
-python src/create_juliet_lc.py /path/to/topdir MYCAMERA_20260314 MyStar 8 MYCAMERA -o lc.dat
+quoits juliet /path/to/topdir MYCAMERA_20260314 MyStar 8 MYCAMERA -o lc.dat
 ```
 
 The last name is what juliet will call the instrument. The columns are:
@@ -39,7 +40,8 @@ scaled to run from −1 to 1.
 
 ## Compare precision with brightness
 
-`src/precision_plots.py` compares the precision of all your targets with what
-[mphot](https://pypi.org/project/mphot/) predicts. It was written for SPECULOOS targets
+`quoits precision` compares the precision of all your targets with what
+[mphot](https://pypi.org/project/mphot/) predicts. Install what it needs with
+`pip install "quoits[precision]"`. It was written for SPECULOOS targets
 and needs three files that aren't included: a table of stars, `ml_40pc.txt`, and curves
 of the filter's transmission and the detector's efficiency.

@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from centroid import centroid_loop  # noqa: E402
+from quoits.centroid import centroid_loop  # noqa: E402
 
 NY, NX = 160, 160
 STARS = np.array([[50.0, 52.0], [110.0, 105.0]])   # true x, y before any drift

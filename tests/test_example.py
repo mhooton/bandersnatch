@@ -10,12 +10,11 @@ import pytest
 from astropy.table import Table
 
 ROOT = Path(__file__).resolve().parent.parent
-for folder in ("src", "examples"):
-    if str(ROOT / folder) not in sys.path:
-        sys.path.insert(0, str(ROOT / folder))
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 
-import make_example_night as example  # noqa: E402
-from instrument import load_instrument  # noqa: E402
+from quoits import example  # noqa: E402
+from quoits.instrument import load_instrument  # noqa: E402
 
 
 def run_pipeline(config, *args):
@@ -53,7 +52,7 @@ def test_run_without_target_coordinates_stops_before_reading_frames(tmp_path):
     assert not (tmp_path / "quoits_runs" / "EXAMPLE_20240115" / "calib").exists()
 
 
-@pytest.mark.parametrize("path", sorted((ROOT / "configs").glob("*.yaml")),
+@pytest.mark.parametrize("path", sorted((ROOT / "src" / "quoits" / "cameras").glob("*.yaml")),
                          ids=lambda p: p.stem)
 def test_shipped_camera_configs_load(path):
     inst = load_instrument(path.stem, path.parent)
@@ -63,13 +62,18 @@ def test_shipped_camera_configs_load(path):
         assert inst.location is not None
 
 
-def test_readme_links_to_files_and_pages_that_exist():
+def test_links_to_this_repository_and_its_docs_exist():
+    """PyPI shows the README too, so its links have to be whole addresses."""
     readme = (ROOT / "README.md").read_text()
-    files = re.findall(r"\]\((?!https?://|#)([^)#]+)", readme)
+    assert re.findall(r"\]\((?!https?://|#)[^)]+", readme) == []
+
     pages = re.findall(r"quoits\.readthedocs\.io/en/latest/(\w+)\.html", readme)
     assert len(pages) > 10
-    files += [f"docs/{page}.md" for page in pages]
-    assert [name for name in files if not (ROOT / name).exists()] == []
+    names = [f"docs/{page}.md" for page in pages]
+    for path in [ROOT / "README.md", ROOT / "CHANGELOG.md", *ROOT.glob("docs/*.md")]:
+        names += re.findall(r"mhooton/quoits/(?:(?:blob|tree)/)?main/([^)\s]+)",
+                            path.read_text())
+    assert [name for name in names if not (ROOT / name).exists()] == []
 
 
 def test_documented_command_line_options_exist():

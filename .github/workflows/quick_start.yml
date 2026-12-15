@@ -1,6 +1,5 @@
-# What a newcomer does: install with conda as the README says, then follow its
-# quick start. The tests run afterwards in the same environment. tests.yml runs
-# this on Linux and macos.yml on a Mac.
+# Follows the README's quick start in a new conda environment, then runs the tests.
+# tests.yml runs this on Linux and macos.yml on a Mac.
 name: Quick start
 
 on:
@@ -35,11 +34,11 @@ jobs:
       - name: Make the example night
         run: |
           conda activate quoits
-          python examples/make_example_night.py ~/quoits_example
+          quoits example ~/quoits_example
       - name: Process it
         run: |
           conda activate quoits
-          python src/run.py ~/quoits_example/quoits_runs/configs/20240115.yaml
+          quoits run ~/quoits_example/quoits_runs/configs/20240115.yaml
       - name: Check that the light curves are there
         run: ls ~/quoits_example/quoits_runs/EXAMPLE_20240115/ExampleStar/photometry/plots/diff_flux_aper*.png
       - name: Run the tests

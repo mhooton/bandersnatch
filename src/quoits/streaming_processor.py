@@ -13,10 +13,10 @@ import numpy as np
 from astropy.io import fits
 from astropy.table import Table
 
-from aper import aper
-from centroid import centroid_loop, write_centroiding_results
-from photometry import count_bad_pixels_in_apertures, write_photometry_results
-from reduce_science import annotate_header
+from quoits.aper import aper
+from quoits.centroid import centroid_loop, write_centroiding_results
+from quoits.photometry import count_bad_pixels_in_apertures, write_photometry_results
+from quoits.reduce_science import annotate_header
 
 logger = logging.getLogger(__name__)
 
@@ -176,7 +176,7 @@ def process_images_streaming(instrument, reducer, outdir, run, target, config,
         raise RuntimeError("No images were successfully processed")
 
     if save_processed_images and processed_filenames:
-        from create_lists import write_file_list
+        from quoits.create_lists import write_file_list
         try:
             write_file_list(processed_filenames, f"{run}_proc_{target}.list", outdir)
             logger.info("Created processed frame list with %d files",

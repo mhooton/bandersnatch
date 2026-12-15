@@ -1,7 +1,7 @@
 """Draw docs/images/example_night.png from a processed example night.
 
-    python examples/make_example_night.py <folder>
-    python src/run.py <folder>/quoits_runs/configs/20240115.yaml
+    quoits example <folder>
+    quoits run <folder>/quoits_runs/configs/20240115.yaml
     python docs/make_readme_figure.py <folder>
 """
 import sys

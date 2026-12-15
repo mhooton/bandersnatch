@@ -8,12 +8,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-for folder in ("src", "examples"):
-    if str(ROOT / folder) not in sys.path:
-        sys.path.insert(0, str(ROOT / folder))
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 
-import make_example_night as example  # noqa: E402
-from utils import runs_dir  # noqa: E402
+from quoits import example  # noqa: E402
+from quoits.utils import runs_dir  # noqa: E402
 
 
 @pytest.mark.parametrize("existing,used", [

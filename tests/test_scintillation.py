@@ -10,7 +10,7 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from photometry_analysis import scintillation_noise  # noqa: E402
+from quoits.photometry_analysis import scintillation_noise  # noqa: E402
 
 PARANAL = dict(altitude=2440.0, C_Y=1.56, H=8000.0)
 

@@ -20,8 +20,8 @@ The date is the one you gave the folder, written `YYYYMMDD`.
 
 ## 1. The camera
 
-If yours is in this list, copy its file from
-[`configs/`](https://github.com/mhooton/quoits/tree/main/configs).
+If yours is in this list, you don't need a camera file. Use the name in the first
+column, without `.yaml`, wherever this page says `MYCAMERA`.
 
 | File | Camera | Tried on |
 |---|---|---|
@@ -29,6 +29,14 @@ If yours is in this list, copy its file from
 | `SINISTRO.yaml` | Las Cumbres Observatory 1 m telescopes | 15 images already calibrated by LCO |
 | `SPIRIT.yaml` | SPECULOOS infrared camera | SPECULOOS observations |
 | `Io_ANDOR.yaml` | SPECULOOS Andor CCD camera | SPECULOOS observations |
+
+LCO has telescopes at several sites, so check the `observatory` line in
+`SINISTRO.yaml` if yours isn't on Tenerife. To change an included file, save a copy in
+your `configs` folder under the same name and edit that. Yours is then used instead:
+
+```bash
+quoits cameras SINISTRO > /path/to/topdir/quoits_runs/configs/SINISTRO.yaml
+```
 
 Otherwise, [describe your camera](cameras.md). It takes one file and no code.
 
@@ -62,7 +70,7 @@ matters most.
 ## 3. The night
 
 Copy
-[`examples/configs/20240115.yaml`](https://github.com/mhooton/quoits/blob/main/examples/configs/20240115.yaml)
+[`20240115.yaml`](https://github.com/mhooton/quoits/blob/main/src/quoits/example_files/20240115.yaml)
 and change:
 
 - `inst` and `date`, to match your camera file and folder
@@ -79,7 +87,7 @@ else in the file.
 ## 4. Run it
 
 ```bash
-python src/run.py /path/to/topdir/quoits_runs/configs/20260314.yaml
+quoits run /path/to/topdir/quoits_runs/configs/20260314.yaml
 ```
 
 Look at the plots in `centroiding/plots/` first. If `xc_star_0.png` and

@@ -1,3 +1,5 @@
+# For working on quoits from a copy of the repository. To use it, install it from
+# PyPI instead: pip install quoits
 name: quoits
 channels:
   - conda-forge
@@ -10,7 +12,7 @@ dependencies:
   - matplotlib
   - pandas
   - pyyaml
-  - pytest        # for tests/
+  - pytest
   - pip
   - pip:
-    - mphot
+    - -e ".[precision,test]"

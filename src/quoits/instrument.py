@@ -30,6 +30,9 @@ from astropy.io import fits
 
 logger = logging.getLogger(__name__)
 
+#: Camera files that come with quoits.
+INCLUDED_CAMERAS = Path(__file__).resolve().parent / "cameras"
+
 
 # --------------------------------------------------------------------------
 # frame types
@@ -762,14 +765,22 @@ class Instrument:
 
 def load_instrument(name: str, config_dir, detector: Optional[str] = None,
                     raw_dir_override: Optional[str] = None) -> Instrument:
-    """Build an :class:`Instrument` from ``{config_dir}/{name}.yaml``."""
+    """Build an :class:`Instrument` from ``{config_dir}/{name}.yaml``.
+
+    Without one there, the file of that name that comes with quoits is used.
+    """
     path = Path(config_dir) / f"{name}.yaml"
+    if not path.exists() and (INCLUDED_CAMERAS / path.name).exists():
+        path = INCLUDED_CAMERAS / path.name
+        logger.info("Using the %s camera file that comes with quoits", name)
     try:
         with open(path, "r") as f:
             cfg = yaml.safe_load(f) or {}
     except FileNotFoundError:
+        included = ", ".join(sorted(p.stem for p in INCLUDED_CAMERAS.glob("*.yaml")))
         raise FileNotFoundError(
-            f"Instrument config not found: {path}") from None
+            f"Instrument config not found: {path}. "
+            f"Cameras that need no file: {included}") from None
     except yaml.YAMLError as exc:
         raise ValueError(f"Error parsing instrument config {path}: {exc}") from exc
 

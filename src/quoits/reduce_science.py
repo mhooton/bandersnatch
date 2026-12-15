@@ -12,7 +12,7 @@ import os
 import numpy as np
 from astropy.io import fits
 
-from create_lists import write_file_list
+from quoits.create_lists import write_file_list
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ def reduce_science_frames(instrument, reducer, outdir, run, target,
 
     # The per-frame table is what later stages read instead of reopening raw
     # files, so the sequential path must write it too.
-    from streaming_processor import write_frames_table
+    from quoits.streaming_processor import write_frames_table
     write_frames_table(outdir / target, records)
 
     write_file_list(output_filenames, f"{run}_proc_{target}.list", outdir)
