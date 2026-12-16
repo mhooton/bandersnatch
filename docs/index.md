@@ -51,7 +51,8 @@ apertures of several sizes, and divides the target by the best set of comparison
 stars. It is free to use and adapt under the
 [BSD 3-clause licence](https://github.com/mhooton/quoits/blob/main/LICENSE).
 [Tell us](https://github.com/mhooton/quoits/issues) if something is wrong or
-unclear.
+unclear. If you use it in your research, please
+[cite it](https://github.com/mhooton/quoits/blob/main/CITATION.cff).
 
 The name, said "koits", is the game of throwing rings to land around a peg. Until
 December 2026 it was called bandersnatch. If you used it then, see
