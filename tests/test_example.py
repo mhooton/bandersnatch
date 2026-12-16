@@ -71,7 +71,7 @@ def test_links_to_this_repository_and_its_docs_exist():
     assert len(pages) > 10
     names = [f"docs/{page}.md" for page in pages]
     for path in [ROOT / "README.md", ROOT / "CHANGELOG.md", *ROOT.glob("docs/*.md")]:
-        names += re.findall(r"mhooton/quoits/(?:(?:blob|tree)/)?main/([^)\s]+)",
+        names += re.findall(r"mhooton/quoits/(?:(?:blob|tree)/)?main/([^)\s\"]+)",
                             path.read_text())
     assert [name for name in names if not (ROOT / name).exists()] == []
 
