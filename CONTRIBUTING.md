@@ -39,6 +39,7 @@ few scripts directly in `src/` only keep old commands working.
 
 ## Releasing
 
-1. Set the version in `src/quoits/__init__.py`, and date its entry in `CHANGELOG.md`.
+1. Set the version in `src/quoits/__init__.py`, the version and date in `CITATION.cff`,
+   and date its entry in `CHANGELOG.md`.
 2. Merge to `main`, then publish a GitHub release tagged `v` and the version. The
    workflow in `.github/workflows/publish.yml` uploads it to PyPI.

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use quoits, please cite it as below."
+type: software
+title: "quoits: time-series photometry of defocused stars"
+authors:
+  - family-names: Hooton
+    given-names: Matthew
+version: 0.1.0
+date-released: 2026-12-15
+license: BSD-3-Clause
+repository-code: "https://github.com/mhooton/quoits"
+url: "https://quoits.readthedocs.io"
+keywords:
+  - astronomy
+  - photometry
+  - exoplanets
+  - transits
+  - light curves
+  - defocused

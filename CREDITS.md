@@ -5,7 +5,7 @@ builds on work by others.
 
 ## IDL Astronomy User's Library
 
-The aperture photometry and sky estimation in `src/aper.py` follow `aper`, `mmm`,
+The aperture photometry and sky estimation in `src/quoits/aper.py` follow `aper`, `mmm`,
 `pixwt` and `meanclip` from the
 [IDL Astronomy User's Library](https://github.com/wlandsman/IDLAstro), maintained
 by Wayne Landsman. `aper` and `mmm` were adapted there from DAOPHOT, and `pixwt`
@@ -41,7 +41,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## NGTS and SPECULOOS pipelines
 
-`src/create_lists.py` began as `createlists.py`, written for the
+`src/quoits/create_lists.py` began as `createlists.py`, written for the
 [NGTS zero-level pipeline](https://github.com/NGTS/zlp-script) by Philipp
 Eigmüller in February 2014, with later changes by Simon Walker. It reached
 quoits by way of the SPECULOOS pipeline and has since been rewritten. Thanks

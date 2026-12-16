@@ -86,6 +86,12 @@ The full documentation is at [quoits.readthedocs.io](https://quoits.readthedocs.
 Questions, mistakes and ideas are welcome as [issues](https://github.com/mhooton/quoits/issues).
 [CONTRIBUTING.md](https://github.com/mhooton/quoits/blob/main/CONTRIBUTING.md) says how to set up a copy to work on.
 
+## Citing
+
+If you use quoits in your research, please cite it. *Cite this repository*, on the
+right of its [GitHub page](https://github.com/mhooton/quoits), gives the reference in
+BibTeX and APA. Please give the version you used too, which `quoits --version` prints.
+
 ## Licence and credits
 
 quoits is free to use and adapt under the [BSD 3-clause licence](https://github.com/mhooton/quoits/blob/main/LICENSE).
