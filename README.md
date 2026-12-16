@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/mhooton/quoits/main/docs/images/logo.png" align="right" width="170" alt="The quoits logo: two ring-shaped stars, one landed round a peg and one falling on to it">
+
 # quoits
 
 [![PyPI](https://img.shields.io/pypi/v/quoits)](https://pypi.org/project/quoits/)
